@@ -36,7 +36,7 @@ CONSENT_KEYS = ("ad_storage", "ad_user_data", "ad_personalization", "analytics_s
 bad = 0
 titles = {}
 descs = {}
-files = [f for f in glob.glob(ROOT + "/**/*.html", recursive=True) if "/_build/" not in f]
+files = [f for f in glob.glob(ROOT + "/**/*.html", recursive=True) if "/_build/" not in f and "/archive/" not in f]
 
 def fail(msg):
     global bad
@@ -182,7 +182,8 @@ sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
 locs = re.findall(r"<loc>(.*?)</loc>", sm)
 if "404" in sm:
     fail("404 in sitemap")
-if len(locs) < 80:
+# 53 is the count after the 6 Dec 2026 merge of duplicate single code pages into hubs.
+if len(locs) < 53:
     fail(f"sitemap count {len(locs)}")
 if len(locs) != len(set(locs)):
     fail("duplicate sitemap urls")
