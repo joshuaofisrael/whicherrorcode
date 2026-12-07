@@ -301,6 +301,66 @@ def listing_path(brand, appl):
 def code_path(r):
     return f"/codes/{r['brand']}/{r['appl']}/{r['slug']}/"
 
+# On the 2 Dec 2026 Pages upload, not produced by this builder. The HTML is not in git.
+# The redirect file still names them so a merge onto that upload covers the .html address.
+LIVE_AHEAD_PATHS = ("/codes/data/", "/codes/frigidaire/oven/")
+
+
+def published_directory_paths():
+    """Trailing slash paths for public index.html files. Skips the homepage and the archive."""
+    paths = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in ("archive", "_build") and not d.startswith(".")]
+        if "index.html" not in filenames:
+            continue
+        rel = os.path.relpath(dirpath, ROOT).replace("\\", "/")
+        if rel == "." or rel.startswith("archive") or rel.startswith("_build"):
+            continue
+        paths.append("/" + rel.strip("/") + "/")
+    return paths
+
+
+def redirect_lines():
+    """Hub redirects for retired code URLs, then .html aliases for every public page.
+
+    A retired .html address opens the parent hub in one step.
+    A page that stays opens its trailing slash address.
+    /index.html and /404.html are omitted because the host already redirects them.
+    """
+    redirect_rows = [r for r in ROWS if r.get("source_individual") and not r["individual"]]
+    redirect_rows.sort(key=lambda r: code_path(r))
+    lines = [
+        "# Retired single code pages, 6 Dec 2026. Each old address opens the parent hub.",
+        "# A hash is not used here because this file treats # as a comment.",
+    ]
+    retired_dest = {}
+    for r in redirect_rows:
+        src = code_path(r).rstrip("/")
+        dest = listing_path(r["brand"], r["appl"]).rstrip("/") + "/"
+        retired_dest[src] = dest
+        lines.append(f"{src} {dest} 301")
+        lines.append(f"{src}/ {dest} 301")
+    lines.append("# HTML addresses. A retired code opens the parent hub in one step.")
+    lines.append("# A page that stays opens its trailing slash address.")
+    lines.append("# /index.html and /404.html are omitted. The host already redirects those.")
+    html_pairs = []
+    for src, dest in retired_dest.items():
+        html_pairs.append((src + ".html", dest))
+    seen_src = set()
+    for path in list(published_directory_paths()) + list(LIVE_AHEAD_PATHS):
+        src = path.rstrip("/")
+        if src in retired_dest or src in seen_src:
+            continue
+        seen_src.add(src)
+        html_pairs.append((src + ".html", path if path.endswith("/") else path + "/"))
+    emitted = set()
+    for src, dest in sorted(html_pairs):
+        if src in emitted:
+            continue
+        emitted.add(src)
+        lines.append(f"{src} {dest} 301")
+    return lines
+
 def safety_for(r):
     extra = ""
     if r["brand"] == "samsung" and r["appl"] == "refrigerator":
@@ -1203,17 +1263,8 @@ def extras():
             "Google-Extended", "Applebot", "Applebot-Extended", "DuckAssistBot", "Amazonbot", "CCBot", "Bytespider"]
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
         f.write("".join(f"User-agent: {b}\nAllow: /\nDisallow: /archive/\n\n" for b in bots) + f"Sitemap: {BASE}sitemap.xml\n")
-    redirect_rows = [r for r in ROWS if r.get("source_individual") and not r["individual"]]
-    redirect_rows.sort(key=lambda r: code_path(r))
-    redir = ["# Retired single code pages, 6 Dec 2026. Each old address opens the parent hub.",
-             "# A hash is not used here because this file treats # as a comment."]
-    for r in redirect_rows:
-        src = code_path(r).rstrip("/")
-        dest = listing_path(r["brand"], r["appl"]).rstrip("/") + "/"
-        redir.append(f"{src} {dest} 301")
-        redir.append(f"{src}/ {dest} 301")
     with open(os.path.join(ROOT, "_redirects"), "w", encoding="utf-8") as f:
-        f.write("\n".join(redir) + "\n")
+        f.write("\n".join(redirect_lines()) + "\n")
     # stable order
     pages = sorted(set(PAGES), key=lambda p: p[0])
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
