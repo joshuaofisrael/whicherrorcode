@@ -1,14 +1,11 @@
-/* Cookie banner and Google Analytics 4 loader.
-   Consent Mode v2 defaults are set in the page head (all denied).
-   This file requests gtag only after the visitor accepts. */
+/* Cookie banner for Google Analytics 4.
+   gtag.js is loaded from the page head (Consent Mode v2, advanced).
+   This file stores the visitor choice and updates analytics_storage.
+   Ad storage, ad user data, and ad personalization stay denied. */
 (function () {
-  var tag = document.querySelector("script[data-ga4-loader]");
-  if (!tag || typeof window.gtag !== "function") return;
-  var id = tag.getAttribute("data-ga4-id") || "";
-  var srcBase = tag.getAttribute("data-ga4-src") || "https://www.googletagmanager.com/gtag/js";
+  if (typeof window.gtag !== "function") return;
   var key = "wec-consent";
   var banner = document.getElementById("cookie-banner");
-  var loaded = false;
 
   function read() {
     try { return localStorage.getItem(key) || ""; } catch (e) { return ""; }
@@ -26,32 +23,12 @@
   function hide() {
     if (banner) banner.hidden = true;
   }
-  function consent(analytics) {
-    window.gtag("consent", "update", {
-      analytics_storage: analytics,
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied"
-    });
-  }
-  function load() {
-    if (!id || loaded) return;
-    loaded = true;
-    consent("granted");
-    var script = document.createElement("script");
-    script.async = true;
-    script.src = srcBase + "?id=" + encodeURIComponent(id);
-    document.head.appendChild(script);
-    window.gtag("js", new Date());
-    window.gtag("config", id);
+  function update(analytics) {
+    window.gtag("consent", "update", { analytics_storage: analytics });
   }
   var saved = read();
-  if (saved === "accepted") {
+  if (saved === "accepted" || saved === "rejected") {
     hide();
-    load();
-  } else if (saved === "rejected") {
-    hide();
-    consent("denied");
   } else {
     show(false);
   }
@@ -60,12 +37,12 @@
   if (acceptBtn) acceptBtn.addEventListener("click", function () {
     write("accepted");
     hide();
-    load();
+    update("granted");
   });
   if (rejectBtn) rejectBtn.addEventListener("click", function () {
     write("rejected");
     hide();
-    consent("denied");
+    update("denied");
   });
   var settings = document.getElementById("cookie-settings");
   if (settings) settings.addEventListener("click", function (event) {
