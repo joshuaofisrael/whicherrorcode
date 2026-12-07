@@ -36,7 +36,7 @@ CONSENT_KEYS = ("ad_storage", "ad_user_data", "ad_personalization", "analytics_s
 bad = 0
 titles = {}
 descs = {}
-files = [f for f in glob.glob(ROOT + "/**/*.html", recursive=True) if "/_build/" not in f]
+files = [f for f in glob.glob(ROOT + "/**/*.html", recursive=True) if "/_build/" not in f and "/archive/" not in f]
 
 def fail(msg):
     global bad
@@ -178,11 +178,100 @@ for bot in ["Googlebot", "Bingbot", "GPTBot", "ClaudeBot", "PerplexityBot", "OAI
         fail(f"robots {bot}")
 if "Sitemap: https://whicherrorcode.com/sitemap.xml" not in robots:
     fail("robots sitemap")
+
+# .html aliases in _redirects. Retired codes must open the hub in one step.
+# Pages that stay must open the trailing slash address. /404.html stays the not found file.
+LIVE_AHEAD = {"/codes/data/", "/codes/frigidaire/oven/"}
+EXAMPLES = {
+    "/codes/ge/dryer/353.html": "/codes/ge/dryer/",
+    "/codes/bosch/dishwasher/e22.html": "/codes/bosch/dishwasher/",
+    "/codes/whirlpool/dishwasher/f8e4.html": "/codes/whirlpool/dishwasher/f8e4/",
+    "/appliances/dryers.html": "/appliances/dryers/",
+    "/codes.html": "/codes/",
+    "/filters/mwf.html": "/filters/mwf/",
+    "/privacy.html": "/privacy/",
+    "/contact.html": "/contact/",
+    "/codes/data.html": "/codes/data/",
+    "/codes/frigidaire/oven.html": "/codes/frigidaire/oven/",
+}
+redirect_path = os.path.join(ROOT, "_redirects")
+redirect_rules = []
+if not os.path.isfile(redirect_path):
+    fail("redirects-missing")
+else:
+    for raw in open(redirect_path, encoding="utf-8"):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) != 3:
+            fail(f"redirect-shape {line}")
+            continue
+        redirect_rules.append(parts)
+by_src = {}
+for src, dest, status in redirect_rules:
+    if src in by_src:
+        fail(f"redirect-dup {src}")
+    by_src[src] = (dest, status)
+    if status != "301":
+        fail(f"redirect-status {src} {status}")
+    if not dest.startswith("/") or not dest.endswith("/"):
+        fail(f"redirect-dest {src} {dest}")
+    if dest.endswith(".html") or src == dest:
+        fail(f"redirect-loop {src} {dest}")
+for banned in ("/404.html", "/404", "/404/", "/index.html"):
+    if banned in by_src:
+        fail(f"redirect-banned {banned}")
+plain_sources = {src for src in by_src if not src.endswith(".html")}
+for src in plain_sources:
+    if src.endswith("/"):
+        continue
+    html_src = src + ".html"
+    if html_src not in by_src or by_src[html_src][0] != by_src[src][0]:
+        fail(f"redirect-html-retired {src}")
+    if by_src[html_src][0].rstrip("/") in plain_sources or by_src[html_src][0] in plain_sources:
+        fail(f"redirect-html-chain {html_src}")
+public_dirs = []
+for dirpath, dirnames, filenames in os.walk(ROOT):
+    dirnames[:] = [d for d in dirnames if d not in ("archive", "_build") and not d.startswith(".")]
+    if "index.html" not in filenames:
+        continue
+    rel = os.path.relpath(dirpath, ROOT).replace("\\", "/")
+    if rel == "." or rel.startswith("archive") or rel.startswith("_build"):
+        continue
+    public_dirs.append("/" + rel.strip("/") + "/")
+for path in public_dirs:
+    html_src = path.rstrip("/") + ".html"
+    if html_src not in by_src:
+        fail(f"redirect-html-missing {html_src}")
+        continue
+    dest = by_src[html_src][0]
+    noslash = path.rstrip("/")
+    if noslash in by_src or path in by_src:
+        hub = by_src.get(path, by_src.get(noslash))[0]
+        if dest != hub:
+            fail(f"redirect-html-hub {html_src} {dest} {hub}")
+    elif dest != path:
+        fail(f"redirect-html-canon {html_src} {dest}")
+for html_src, dest in EXAMPLES.items():
+    got = by_src.get(html_src)
+    if not got or got[0] != dest:
+        fail(f"redirect-example {html_src} {got}")
+for path in LIVE_AHEAD:
+    html_src = path.rstrip("/") + ".html"
+    if by_src.get(html_src, (None,))[0] != path:
+        fail(f"redirect-live-ahead {html_src}")
+for rel in ("filters/index.html", "filters/mwf/index.html", "filters/edr1rxd1/index.html",
+            "filters/mwfp/index.html", "filters/xwfe/index.html", "filters/reset-filter-light/index.html"):
+    fp = os.path.join(ROOT, rel)
+    if os.path.isfile(fp) and LAUNCH and "noindex" in robots_meta(open(fp, encoding="utf-8").read()).lower():
+        fail(f"filter-noindex {rel}")
 sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
 locs = re.findall(r"<loc>(.*?)</loc>", sm)
 if "404" in sm:
     fail("404 in sitemap")
-if len(locs) < 80:
+# 53 is the count after the 6 Dec 2026 merge of duplicate single code pages into hubs.
+if len(locs) < 53:
     fail(f"sitemap count {len(locs)}")
 if len(locs) != len(set(locs)):
     fail("duplicate sitemap urls")

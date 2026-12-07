@@ -9,7 +9,7 @@ Canonicals always use https://whicherrorcode.com/.
 GA4_ID stays an empty string until the owner pastes a G-XXXXXXXXXX measurement id.
 check.py --launch fails while that constant is empty.
 """
-import os, sys, json, html, re, zlib, struct
+import os, sys, json, html, re, zlib, struct, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from codes import BRANDS, APPLS, GROUPS
 from filters import FILTERS
@@ -35,6 +35,10 @@ TODAY4 = "2026-11-20"
 TODAY4_H = "20 Nov 2026"
 TODAY5 = "2026-11-21"
 TODAY5_H = "21 Nov 2026"
+# TODAY6 is 6 Dec 2026, when duplicate single code pages were folded into their hubs.
+# Only pages whose visible byline states that edit use it. Other hubs keep their source read date.
+TODAY6 = "2026-12-06"
+TODAY6_H = "6 Dec 2026"
 INDEXNOW_KEY = "e5e7fc4f0a0e96a11d330aa8cf3cba1c"
 CF_BEACON_TOKEN = "eac63f2b5dbc4539a2d95249baab6472"
 FORM_ENDPOINT = "https://formsubmit.co/joshuaofisrael@gmail.com"
@@ -246,6 +250,23 @@ def slug_code(code):
         s = s.replace("--", "-")
     return s.strip("-")
 
+# Hand written articles. A generic child is the shared safety block, a FAQ that
+# repeats the hub, and the source note. Those URLs redirect to the hub.
+# Do not add a code here unless the page has a comparison or a procedure the hub does not already state.
+KEEP_CHILD = {
+    ("whirlpool", "dishwasher", "F8E4"),
+    ("whirlpool", "dishwasher", "F9E1"),
+    ("whirlpool", "dishwasher", "F9E2"),
+    ("whirlpool", "dishwasher", "H2O"),
+    ("whirlpool", "dishwasher", "F8E2"),
+    ("whirlpool", "dishwasher", "F1E1"),
+    ("whirlpool", "oven", "F1 E1"),
+    ("whirlpool", "oven", "F2 E1"),
+}
+
+def keep_child(brand, appl, code):
+    return (brand, appl, code) in KEEP_CHILD
+
 def all_rows():
     out = []
     used = set()
@@ -266,6 +287,9 @@ def all_rows():
                 n += 1
             used.add((brand, appl, slug))
             item["slug"] = slug
+            # source_individual is the historical child URL. individual is what we still publish.
+            item["source_individual"] = bool(r["individual"])
+            item["individual"] = bool(r["individual"]) and keep_child(brand, appl, r["code"])
             out.append(item)
     return out
 
@@ -276,6 +300,66 @@ def listing_path(brand, appl):
 
 def code_path(r):
     return f"/codes/{r['brand']}/{r['appl']}/{r['slug']}/"
+
+# On the 2 Dec 2026 Pages upload, not produced by this builder. The HTML is not in git.
+# The redirect file still names them so a merge onto that upload covers the .html address.
+LIVE_AHEAD_PATHS = ("/codes/data/", "/codes/frigidaire/oven/")
+
+
+def published_directory_paths():
+    """Trailing slash paths for public index.html files. Skips the homepage and the archive."""
+    paths = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in ("archive", "_build") and not d.startswith(".")]
+        if "index.html" not in filenames:
+            continue
+        rel = os.path.relpath(dirpath, ROOT).replace("\\", "/")
+        if rel == "." or rel.startswith("archive") or rel.startswith("_build"):
+            continue
+        paths.append("/" + rel.strip("/") + "/")
+    return paths
+
+
+def redirect_lines():
+    """Hub redirects for retired code URLs, then .html aliases for every public page.
+
+    A retired .html address opens the parent hub in one step.
+    A page that stays opens its trailing slash address.
+    /index.html and /404.html are omitted because the host already redirects them.
+    """
+    redirect_rows = [r for r in ROWS if r.get("source_individual") and not r["individual"]]
+    redirect_rows.sort(key=lambda r: code_path(r))
+    lines = [
+        "# Retired single code pages, 6 Dec 2026. Each old address opens the parent hub.",
+        "# A hash is not used here because this file treats # as a comment.",
+    ]
+    retired_dest = {}
+    for r in redirect_rows:
+        src = code_path(r).rstrip("/")
+        dest = listing_path(r["brand"], r["appl"]).rstrip("/") + "/"
+        retired_dest[src] = dest
+        lines.append(f"{src} {dest} 301")
+        lines.append(f"{src}/ {dest} 301")
+    lines.append("# HTML addresses. A retired code opens the parent hub in one step.")
+    lines.append("# A page that stays opens its trailing slash address.")
+    lines.append("# /index.html and /404.html are omitted. The host already redirects those.")
+    html_pairs = []
+    for src, dest in retired_dest.items():
+        html_pairs.append((src + ".html", dest))
+    seen_src = set()
+    for path in list(published_directory_paths()) + list(LIVE_AHEAD_PATHS):
+        src = path.rstrip("/")
+        if src in retired_dest or src in seen_src:
+            continue
+        seen_src.add(src)
+        html_pairs.append((src + ".html", path if path.endswith("/") else path + "/"))
+    emitted = set()
+    for src, dest in sorted(html_pairs):
+        if src in emitted:
+            continue
+        emitted.add(src)
+        lines.append(f"{src} {dest} 301")
+    return lines
 
 def safety_for(r):
     extra = ""
@@ -557,9 +641,24 @@ def listing_page(brand, appl, rows, new=False, day3=False):
     bits = []
     for r in rows:
         alias = f" Also listed as {', '.join(r['aliases'])}." if r["aliases"] else ""
+        extra = f" {r['extra']}" if r["extra"] else ""
         more = f' <a href="{code_path(r)}">Full page for {E(r["code"])}</a>.' if r["individual"] else ""
         checks = " ".join(r["checks"])
-        bits.append(f'<h3 id="{r["slug"]}">{E(r["code"])}</h3><p>{E(r["meaning"])}{E(alias)} {E(checks)} {E(r["service"])}{more}</p>')
+        bits.append(f'<h3 id="{r["slug"]}">{E(r["code"])}</h3><p>{E(r["meaning"])}{E(alias)}{E(extra)} {E(checks)} {E(r["service"])}{more}</p>')
+    retired_here = any(r.get("source_individual") and not r["individual"] for r in rows)
+    hub_byline = byline(dh)
+    hub_modified = d
+    merge_note = ""
+    if brand == "samsung" and appl == "washer":
+        hub_byline = f'<p class="byline">By the Which Error Code editorial team. Manufacturer text last read {TODAY_H}. Duplicate code pages folded into this hub on {TODAY6_H}.</p>'
+        hub_modified = TODAY6
+        merge_note = "<p>4C, 4C2, SUd, and HC used to have their own addresses. Those addresses now point at this page, because each one repeated the safety note above and added only the meaning in its section. 4C means water is not entering. 4C2 means the cold supply is extremely hot, usually because the hoses are swapped, and Samsung says that code does not need service. SUd means too many suds, and Samsung says it does not mean the washer needs service. HC is a heater error in the group with no separate troubleshooting steps. The published check is a short power reset, then service if the code returns.</p>"
+    elif brand == "samsung" and appl == "dishwasher":
+        hub_byline = f'<p class="byline">By the Which Error Code editorial team. Manufacturer text last read {TODAY_H}. Duplicate code pages folded into this hub on {TODAY6_H}.</p>'
+        hub_modified = TODAY6
+        merge_note = "<p>The dishwasher 4C address now points at this page. That short page repeated the safety note above and added only the water supply line in the 4C section. 4C means the dishwasher is not getting water at the pressure or temperature it needs. Samsung points that code to its water supply guide and says not to clear the code before you follow the guide. The other dishwasher codes below stay on this page for the same reason.</p>"
+    elif retired_here:
+        merge_note = "<p>Older addresses for a single code on this appliance now open this page. The meaning and the manufacturer checks are in the sections below.</p>"
     faqs = [
         (f"Where do these {b} {a.lower()} codes come from?", f"Each code on this page is taken from the {b} support page linked in Sources. We do not add codes from repair blogs or from another brand."),
         (f"Does {rcode(rows)} mean the same thing on every {b} {a.lower()}?", "No. The manufacturer often says a code applies to some models only, or that the same letters mean something else on another model. Check the manual for your model number."),
@@ -578,10 +677,11 @@ def listing_page(brand, appl, rows, new=False, day3=False):
     mid_at = min(6, max(3, len(bits) // 3)) if bits else 0
     codes_html = "".join(bits[:mid_at]) + mid + "".join(bits[mid_at:]) if mid else "".join(bits)
     body = f'''<article class="prose wide"><h1>{E(b)} {E(a.lower())} error codes</h1>
-{byline(dh)}
+{hub_byline}
 {thumb}
 <div class="answer"><p>These are the {E(b)} {E(a.lower())} codes we could verify on the manufacturer's own page. Each block says what the code means, the checks that page allows, and when it says to call a technician.</p></div>
 {SAFETY}<p>{E(gas).strip()}</p>{fridge_note}
+{merge_note}
 {compare}
 {codes_html}
 {faq_html(faqs)}
@@ -593,8 +693,8 @@ def listing_page(brand, appl, rows, new=False, day3=False):
     body = body.replace("<p></p>", "")
     desc = f"{b} {a.lower()} error codes: what each code means, the safe checks the manufacturer publishes, and when to call a technician."
     write(path, page(path, f"{b} {a} Error Codes", desc, body,
-                    [article_ld(f"{b} {a.lower()} error codes", path, f"{b} {a}", published=d, modified=d), faq_ld(faqs)],
-                    [("/", "Home"), ("/codes/", "Error codes"), (path, f"{b} {a}")], lastmod=d))
+                    [article_ld(f"{b} {a.lower()} error codes", path, f"{b} {a}", published=d, modified=hub_modified), faq_ld(faqs)],
+                    [("/", "Home"), ("/codes/", "Error codes"), (path, f"{b} {a}")], lastmod=hub_modified))
 
 def rcode(rows):
     return rows[0]["code"]
@@ -688,15 +788,15 @@ def washer_appliance_page():
          "Only the checks written on that brand's page. Unplug the washer or switch off the breaker before you move it or open a panel. Let hot drain water cool before you open a pump filter."),
     ]
     mid = next_reads([
-        ("/codes/whirlpool/washer/f9-e1/", "Whirlpool washer F9 E1", "Long drain: 4.5 inch hose limit, air gap, and the 96 inch height on Whirlpool's front load page.", None),
-        ("/codes/whirlpool/washer/f21/", "Whirlpool washer F21", "Drain time longer than expected. Pause/Cancel, then a 5 minute unplug, and HE detergent only.", None),
-        ("/codes/samsung/washer/4c/", "Samsung washer 4C", "Water is not entering. Hose match, open valves, and the 6 to 8 inch drain-hose depth Samsung states.", None),
-        ("/codes/lg/washer/oe/", "LG washer OE", "The washer cannot drain. LG's spin-only listening check comes before the pump filter.", None),
+        ("/codes/whirlpool/washer/#f9-e1", "Whirlpool washer F9 E1", "Long drain: 4.5 inch hose limit, air gap, and the 96 inch height on Whirlpool's front load page.", None),
+        ("/codes/whirlpool/washer/#f21", "Whirlpool washer F21", "Drain time longer than expected. Pause/Cancel, then a 5 minute unplug, and HE detergent only.", None),
+        ("/codes/samsung/washer/#4c", "Samsung washer 4C", "Water is not entering. Hose match, open valves, and the 6 to 8 inch drain-hose depth Samsung states.", None),
+        ("/codes/lg/washer/#oe", "LG washer OE", "The washer cannot drain. LG's spin-only listening check comes before the pump filter.", None),
     ], "Washer codes to open next", hid="nr-mid")
     end = next_reads([
-        ("/codes/ge/washer/ie/", "GE washer IE", "No water entering, plus the 4 minute control lock that unplugging restarts.", None),
-        ("/codes/bosch/washer/e18/", "Bosch washer E18", "Blocked or kinked drain hose. Bosch warns the water can still be very hot.", None),
-        ("/codes/maytag/washer/lf/", "Maytag washer LF", "Slow fill. Maytag says both the hot and the cold faucets have to be open.", None),
+        ("/codes/ge/washer/#ie", "GE washer IE", "No water entering, plus the 4 minute control lock that unplugging restarts.", None),
+        ("/codes/bosch/washer/#e18", "Bosch washer E18", "Blocked or kinked drain hose. Bosch warns the water can still be very hot.", None),
+        ("/codes/maytag/washer/#lf", "Maytag washer LF", "Slow fill. Maytag says both the hot and the cold faucets have to be open.", None),
         ("/guides/safety/", "Safety notes", "Unplug before you move the washer or open a panel. Shut the gas off on a gas dryer or range.", None),
     ], "Keep reading", hid="nr-end")
     compare = compare_box(
@@ -722,22 +822,22 @@ def washer_appliance_page():
     ]
     body = f'''<article class="prose"><h1>Washer error codes</h1>
 {byline(TODAY4_H)}
-<p class="answer">Pick the brand printed on the washer. The letters are not a shared code. On the pages we have checked, <a href="/codes/samsung/washer/4c/">Samsung 4C</a> means water is not entering, <a href="/codes/lg/washer/oe/">LG OE</a> means the washer cannot drain, and <a href="/codes/whirlpool/washer/f9-e1/">Whirlpool F9 E1</a> means the drain is taking too long.</p>
+<p class="answer">Pick the brand printed on the washer. The letters are not a shared code. On the pages we have checked, <a href="/codes/samsung/washer/#4c">Samsung 4C</a> means water is not entering, <a href="/codes/lg/washer/#oe">LG OE</a> means the washer cannot drain, and <a href="/codes/whirlpool/washer/#f9-e1">Whirlpool F9 E1</a> means the drain is taking too long.</p>
 <h2>Rechecked 20 Nov 2026: Whirlpool drain codes</h2>
-<p>Whirlpool's front load <a href="https://producthelp.whirlpool.com/Laundry/Washers/Front_Load_Washers/Error_Codes/%22F%22_Error_Codes/F9_E1_-_Front_Load_Washer" rel="nofollow noopener" target="_blank">F9 E1 page</a> still calls that code a long drain. The hose must not extend more than 4.5 inches (113 mm) into the standpipe or laundry tub, because drained water can siphon back. The maximum height on that page is 96 inches from the bottom of the washer. Do not tape the hose into the pipe. There has to be an air gap. On models that have one, the drain pump filter is behind the bottom dispenser drawer, and the door seal has small drain holes that clog. Some top load displays show the same alert as drn. The full checks are on the <a href="/codes/whirlpool/washer/f9-e1/">F9 E1 page</a>.</p>
-<p>Whirlpool's <a href="https://producthelp.whirlpool.com/Laundry/Washers/Product_Info/Washer_Product_Assistance/What_is_an_F21_or_F02_Error_Code_on_a_Front_Load_Washer" rel="nofollow noopener" target="_blank">F21 and F02 page</a> is a second article in the same family: drain time longer than expected. Straighten a kinked or clogged hose, use only HE detergent, and press Pause/Cancel. If that does not clear it, unplug the washer for 5 minutes, plug it back in, reselect the cycle, and press Start. That page does not repeat the 4.5 inch measurement. If the code stays, Whirlpool says to call for service. Details are on the <a href="/codes/whirlpool/washer/f21/">F21 page</a>.</p>
+<p>Whirlpool's front load <a href="https://producthelp.whirlpool.com/Laundry/Washers/Front_Load_Washers/Error_Codes/%22F%22_Error_Codes/F9_E1_-_Front_Load_Washer" rel="nofollow noopener" target="_blank">F9 E1 page</a> still calls that code a long drain. The hose must not extend more than 4.5 inches (113 mm) into the standpipe or laundry tub, because drained water can siphon back. The maximum height on that page is 96 inches from the bottom of the washer. Do not tape the hose into the pipe. There has to be an air gap. On models that have one, the drain pump filter is behind the bottom dispenser drawer, and the door seal has small drain holes that clog. Some top load displays show the same alert as drn. The full checks are on the <a href="/codes/whirlpool/washer/#f9-e1">F9 E1 page</a>.</p>
+<p>Whirlpool's <a href="https://producthelp.whirlpool.com/Laundry/Washers/Product_Info/Washer_Product_Assistance/What_is_an_F21_or_F02_Error_Code_on_a_Front_Load_Washer" rel="nofollow noopener" target="_blank">F21 and F02 page</a> is a second article in the same family: drain time longer than expected. Straighten a kinked or clogged hose, use only HE detergent, and press Pause/Cancel. If that does not clear it, unplug the washer for 5 minutes, plug it back in, reselect the cycle, and press Start. That page does not repeat the 4.5 inch measurement. If the code stays, Whirlpool says to call for service. Details are on the <a href="/codes/whirlpool/washer/#f21">F21 page</a>.</p>
 {mid}
 <h2>Fill, drain, and door codes are not interchangeable</h2>
 <p>This table is only the codes already on this site. It is not a full list of every code each maker publishes. A blank cell means we have not put that kind of code up for that brand, not that the maker has none.</p>
 <div class="tablewrap"><table class="list"><thead><tr><th>Brand</th><th>Fill or supply</th><th>Drain</th><th>Door or lid</th></tr></thead><tbody>
-<tr><td>Samsung</td><td><a href="/codes/samsung/washer/4c/">4C</a></td><td><a href="/codes/samsung/washer/5e/">5E</a></td><td><a href="/codes/samsung/washer/de/">dE</a></td></tr>
-<tr><td>LG</td><td><a href="/codes/lg/washer/ie/">IE</a></td><td><a href="/codes/lg/washer/oe/">OE</a></td><td><a href="/codes/lg/washer/de/">dE</a></td></tr>
-<tr><td>GE Appliances</td><td><a href="/codes/ge/washer/ie/">IE</a></td><td>Not on this hub</td><td><a href="/codes/ge/washer/de/">dE</a></td></tr>
-<tr><td>Whirlpool</td><td>Not on the two pages cited here</td><td><a href="/codes/whirlpool/washer/f9-e1/">F9 E1</a>, <a href="/codes/whirlpool/washer/f21/">F21</a></td><td>Not on those pages</td></tr>
-<tr><td>Maytag</td><td><a href="/codes/maytag/washer/lf/">LF</a></td><td><a href="/codes/maytag/washer/#drn">drn</a></td><td><a href="/codes/maytag/washer/lid/">lid</a></td></tr>
-<tr><td>Bosch</td><td><a href="/codes/bosch/washer/e17/">E17</a></td><td><a href="/codes/bosch/washer/e18/">E18</a></td><td><a href="/codes/bosch/washer/#e16">E16</a></td></tr>
+<tr><td>Samsung</td><td><a href="/codes/samsung/washer/#4c">4C</a></td><td><a href="/codes/samsung/washer/#5e">5E</a></td><td><a href="/codes/samsung/washer/#de">dE</a></td></tr>
+<tr><td>LG</td><td><a href="/codes/lg/washer/#ie">IE</a></td><td><a href="/codes/lg/washer/#oe">OE</a></td><td><a href="/codes/lg/washer/#de">dE</a></td></tr>
+<tr><td>GE Appliances</td><td><a href="/codes/ge/washer/#ie">IE</a></td><td>Not on this hub</td><td><a href="/codes/ge/washer/#de">dE</a></td></tr>
+<tr><td>Whirlpool</td><td>Not on the two pages cited here</td><td><a href="/codes/whirlpool/washer/#f9-e1">F9 E1</a>, <a href="/codes/whirlpool/washer/#f21">F21</a></td><td>Not on those pages</td></tr>
+<tr><td>Maytag</td><td><a href="/codes/maytag/washer/#lf">LF</a></td><td><a href="/codes/maytag/washer/#drn">drn</a></td><td><a href="/codes/maytag/washer/#lid">lid</a></td></tr>
+<tr><td>Bosch</td><td><a href="/codes/bosch/washer/#e17">E17</a></td><td><a href="/codes/bosch/washer/#e18">E18</a></td><td><a href="/codes/bosch/washer/#e16">E16</a></td></tr>
 </tbody></table></div>
-<p><a href="/codes/lg/washer/oe/">LG OE</a> is the page that tells you to run a spin-only cycle and listen for the pump before you open the filter. <a href="/codes/ge/washer/ie/">GE IE</a> adds a timer the others do not: when the message starts, the washer locks the controls for 4 minutes, and unplugging starts that timer over. <a href="/codes/bosch/washer/e17/">Bosch E17</a> is a blocked inlet filter or low pressure, and Bosch says the AquaStop hose contains an electric valve, so do not immerse it. <a href="/codes/maytag/washer/lf/">Maytag LF</a> is a slow fill, and Maytag says both the hot and the cold faucets have to be open. <a href="/brands/lg/">LG's other appliances</a> use a different list again. An oven code, including the ones on the <a href="/appliances/ovens/">oven hub</a>, is not a washer code.</p>
+<p><a href="/codes/lg/washer/#oe">LG OE</a> is the page that tells you to run a spin-only cycle and listen for the pump before you open the filter. <a href="/codes/ge/washer/#ie">GE IE</a> adds a timer the others do not: when the message starts, the washer locks the controls for 4 minutes, and unplugging starts that timer over. <a href="/codes/bosch/washer/#e17">Bosch E17</a> is a blocked inlet filter or low pressure, and Bosch says the AquaStop hose contains an electric valve, so do not immerse it. <a href="/codes/maytag/washer/#lf">Maytag LF</a> is a slow fill, and Maytag says both the hot and the cold faucets have to be open. <a href="/brands/lg/">LG's other appliances</a> use a different list again. An oven code, including the ones on the <a href="/appliances/ovens/">oven hub</a>, is not a washer code.</p>
 {compare}
 <h2>Brand pages</h2>
 <ul class="cards">{"".join(items)}</ul>
@@ -812,23 +912,23 @@ def codes_index(search_json):
         rows.append(f'<li><a href="{code_path(r)}">{E(BNAME[r["brand"]])} {E(ANAME[r["appl"]].lower())} {E(r["code"])}</a></li>')
     faqs = [
         ("Which error code page should I open?",
-         "Open the brand, then the appliance. Single code pages are the codes people look up most often. Other verified codes are on the brand and appliance listing."),
+         "Open the brand, then the appliance. Most codes are on that hub. A separate page exists only when it adds a comparison or a procedure the hub does not already state."),
         ("Which source is a code based on?",
          "Each code page links the manufacturer page it was read from. If the code is not on that page, it is not on this site."),
     ]
-    # LG oven single-code links added 19 Nov 2026, so this hub's retrieved/modified date moves.
+    # 6 Dec 2026: generic single code URLs were folded into the hubs. The list below is only the hand written articles.
     body = f'''<article class="prose wide"><h1>Appliance error code pages</h1>
-{byline(TODAY3_H)}
-<p class="answer">One page for each brand and appliance we have checked, plus a page for the codes people look up most often. Search from the <a href="/">home page</a>.</p>
+<p class="byline">By the Which Error Code editorial team. Duplicate code pages were folded into their hubs on {TODAY6_H}.</p>
+<p class="answer">One hub for each brand and appliance we have checked. A code has its own page only when that page adds a comparison or a procedure the hub does not already state. Whirlpool dishwasher codes, plus Whirlpool oven F1 E1 and F2 E1, are the pages that still stand alone. Search from the <a href="/">home page</a>.</p>
 <h2>By brand</h2><ul class="cols">{"".join(f'<li><a href="/brands/{s}/">{E(n)}</a></li>' for s, n in BRANDS)}</ul>
 <h2>By appliance</h2><ul class="cols">{"".join(f'<li><a href="/appliances/{p}/">{E(p.capitalize())}</a></li>' for _, _, p in APPLS)}</ul>
 <h2>Single codes</h2><ul class="cols">{"".join(rows)}</ul>
-<p class="note">Each code page links the manufacturer page it was read from. Retrieved {TODAY3_H}.</p>
+<p class="note">Each code page links the manufacturer page it was read from. On {TODAY6_H} this list was cut back to pages that are not copies of their hub. Manufacturer pages were not read again that day.</p>
 <section class="sources"><h2>Sources</h2><ul><li><a href="https://www.samsung.com/us/support/troubleshoot/TSG10000997/" rel="nofollow noopener" target="_blank">Samsung washer error codes</a></li><li><a href="https://www.lg.com/us/support/help-library/lg-front-load-washer-error-code-list--20155069413456" rel="nofollow noopener" target="_blank">LG washer error codes</a></li><li><a href="https://www.lg.com/us/support/help-library/lg-range-error-codes-list--20150154166283" rel="nofollow noopener" target="_blank">LG range error codes</a></li><li><a href="https://products.geappliances.com/appliance/gea-support-search-content?contentId=16912" rel="nofollow noopener" target="_blank">GE Appliances refrigerator fault codes</a></li></ul><p class="note">The full citation list is on each code page.</p></section>
 {faq_html(faqs)}</article>'''
     write("/codes/", page("/codes/", f"Appliance Error Code List | {BRAND}", "Browse verified washer, dryer, dishwasher, refrigerator, and oven error codes by brand.",
-                         body, [article_ld("Appliance error code pages", "/codes/", modified=TODAY3), faq_ld(faqs)],
-                         [("/", "Home"), ("/codes/", "Error codes")], lastmod=TODAY3))
+                         body, [article_ld("Appliance error code pages", "/codes/", published=TODAY, modified=TODAY6), faq_ld(faqs)],
+                         [("/", "Home"), ("/codes/", "Error codes")], lastmod=TODAY6))
 
 def home(search_json):
     faqs = [
@@ -1162,7 +1262,9 @@ def extras():
             "PerplexityBot", "Perplexity-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
             "Google-Extended", "Applebot", "Applebot-Extended", "DuckAssistBot", "Amazonbot", "CCBot", "Bytespider"]
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
-        f.write("".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"Sitemap: {BASE}sitemap.xml\n")
+        f.write("".join(f"User-agent: {b}\nAllow: /\nDisallow: /archive/\n\n" for b in bots) + f"Sitemap: {BASE}sitemap.xml\n")
+    with open(os.path.join(ROOT, "_redirects"), "w", encoding="utf-8") as f:
+        f.write("\n".join(redirect_lines()) + "\n")
     # stable order
     pages = sorted(set(PAGES), key=lambda p: p[0])
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
@@ -1199,7 +1301,7 @@ def extras():
     with open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     with open(os.path.join(ROOT, "_config.yml"), "w", encoding="utf-8") as f:
-        f.write("include: [CNAME]\nexclude: [README.md, LAUNCH-NOTES.md, _build, deploy.sh, indexnow.sh, legal, .gitignore]\n")
+        f.write("include: [CNAME]\nexclude: [README.md, LAUNCH-NOTES.md, _build, deploy.sh, indexnow.sh, legal, .gitignore, archive]\n")
 
 def search_index():
     data = []
@@ -1250,11 +1352,11 @@ def whirlpool_oven_pages():
         ("/codes/whirlpool/oven/f2-e1/", "Whirlpool F2 E1", "The one F code that starts with the cooktop grates, while the range is cool."),
         ("/codes/whirlpool/oven/f1-e1/", "Whirlpool F1 E1", "Oven control or wiring. The same sentence as several other F1 codes, and not the sensor."),
         ("/codes/ge/oven/", "GE oven codes", "GE's F2 is an over-temperature code. GE's F0 and F1 name the keypanel."),
-        ("/codes/samsung/oven/c-24/", "Samsung C-24", "Samsung's fast temperature rise is usually a blocked vent, not an F code."),
+        ("/codes/samsung/oven/#c-24", "Samsung C-24", "Samsung's fast temperature rise is usually a blocked vent, not an F code."),
     ], "Open one of these next", "nr-mid")
     end = _oven_reads([
         ("/appliances/ovens/", "Oven codes by brand", "How Whirlpool, GE, and Samsung name different faults with similar letters."),
-        ("/codes/ge/oven/loc-door/", "GE Loc Door", "A self-clean latch display with its own reset. Whirlpool's latch codes do not use those steps."),
+        ("/codes/ge/oven/#loc-door", "GE Loc Door", "A self-clean latch display with its own reset. Whirlpool's latch codes do not use those steps."),
         ("/guides/safety/", "Safety notes", "Unplug before you move a range. Shut the gas off before you go past the published check."),
         ("/brands/whirlpool/", "Whirlpool hub", "Washer, dryer, dishwasher, and refrigerator codes, separate from this range list."),
     ], "Keep reading", "nr-end")
@@ -1281,12 +1383,12 @@ def whirlpool_oven_pages():
 <h2>The letter does not tell you the part</h2>
 <p>F1 is a family, not a meaning. F1 E1, F1 E0, F1 E2, F1 E5, F1-7, F1-9, F1-E, F3, and F6 all say there may be a problem with the oven control or the associated wiring. F1 E7 and F1 E9 name the appliance control board instead. F03 and F04 say electronic oven control. F06 says electronic control. F0 E0 says a component of the oven control system. Treat those as different sentences, because Whirlpool wrote them that way.</p>
 <p>The sensor sentence is a different group, and it includes codes that do not start with F3. F01, F02, F1, F1-1, F1-2, F1-3, F1-H, F1-L, F2, F3-1, F3 E0, and F3 E1 all name the oven temperature sensor, the control, or the wiring. F3 E2 adds the warming drawer sensor on a range that has one. F3 E3 names the sensor or the wiring and does not mention the control. A reader who only remembers "F3 means the sensor" will misread F3, which is the control sentence, and will miss F1 and F2, which are the sensor sentence.</p>
-<p><a href="/codes/ge/oven/">GE's oven page</a> does not match this map. GE's F0, F1, F6, and F7 share one meaning, a keypanel problem, and GE says the keypanel often needs to be replaced. GE's F3 and F4 name the oven sensor. GE's F2 means the oven temperature exceeded a preset threshold. <a href="/codes/samsung/oven/">Samsung</a> does not use this F list at all. Samsung's <a href="/codes/samsung/oven/c-24/">C-24</a> is a temperature that rises faster than normal, and Samsung says that is generally a blocked vent. Use the brand printed on the appliance. The <a href="/appliances/ovens/">oven hub</a> puts those three side by side. <a href="/codes/lg/oven/">LG oven codes</a> are a separate list, cited to LG's range error page.</p>
+<p><a href="/codes/ge/oven/">GE's oven page</a> does not match this map. GE's F0, F1, F6, and F7 share one meaning, a keypanel problem, and GE says the keypanel often needs to be replaced. GE's F3 and F4 name the oven sensor. GE's F2 means the oven temperature exceeded a preset threshold. <a href="/codes/samsung/oven/">Samsung</a> does not use this F list at all. Samsung's <a href="/codes/samsung/oven/#c-24">C-24</a> is a temperature that rises faster than normal, and Samsung says that is generally a blocked vent. Use the brand printed on the appliance. The <a href="/appliances/ovens/">oven hub</a> puts those three side by side. <a href="/codes/lg/oven/">LG oven codes</a> are a separate list, cited to LG's range error page.</p>
 <h2>Two checks that are not only the breaker</h2>
 <p><a href="/codes/whirlpool/oven/f2-e1/">F2 E1</a> is the grate page. When the range is cool, rock each grate corner to corner and side to side. If it wobbles, it may be installed backwards, so switch the grates, then cycle power. The same page still names the user interface or keypad, the control, or the wiring. F2 E0 and F2 E2 through F2 E6 name that keypad sentence and skip the grates. Do not rock a hot grate.</p>
 <p><a href="#f3-e4">F3 E4</a> and <a href="#f8">F8</a> are the meat probe. Both pages say to verify the probe is securely inserted in the receptacle, and both say the location may vary. Then do the breaker reset. F8 is not the cooling fan. The fan codes are F7 E5, F7 E6, F8 E0, and F8 E2. F8 E0 says the cooling fan speed is too low and mentions an airflow restriction. F8 E2 says the speed is too high and does not mention a restriction. Neither page tells you to open the fan.</p>
 <h2>Door, heat, and Wi-Fi</h2>
-<p>Latch wording is not identical, so the table keeps it. F5 names the oven door latch assembly and the door latch switches. F5 E1, F5 E2, and F5 E3 say main oven door latch assembly and the door switch. F7 E1 names only the door switch. F7 E0 names the latch assembly and does not name the switch. F9-1, F9-2, F9-3, F1-A, and F1-C name the oven door latch and the door lock switch. None of those pages publish the button sequence on the <a href="/codes/ge/oven/loc-door/">GE Loc Door</a> page. Do not force a locked door.</p>
+<p>Latch wording is not identical, so the table keeps it. F5 names the oven door latch assembly and the door latch switches. F5 E1, F5 E2, and F5 E3 say main oven door latch assembly and the door switch. F7 E1 names only the door switch. F7 E0 names the latch assembly and does not name the switch. F9-1, F9-2, F9-3, F1-A, and F1-C name the oven door latch and the door lock switch. None of those pages publish the button sequence on the <a href="/codes/ge/oven/#loc-door">GE Loc Door</a> page. Do not force a locked door.</p>
 <p><a href="#f5-e5">F5 E5</a> says the oven has not reached self-clean temperature after 30 minutes, and that there may be a problem with the door hinges or the door gasket. The only owner step is still the breaker reset. Do not take the door off. <a href="#fee6">FEE6</a> names the main cavity bake element. <a href="#fee7">FEE7</a> names the broil element. <a href="#fee8">FEE8</a> publishes the reset and names no part, so do not borrow the bake or broil meaning.</p>
 <p><a href="#fc-e1">FC E1</a> says the range could not connect to the router, and that there is no link between the Wi-Fi module and the router. The page adds a router reset: if another Wi-Fi device works at the range, disconnect router power for 2 minutes, reconnect it, then disconnect the range for 2 minutes and reconnect. If the signal there is weak, Whirlpool says you can move the router, use a compatible extender, or contact the internet provider. <a href="#fc-e7">FC E7</a> says the missing link is between the Wi-Fi module and the internet, and it tells you to start a cycle after the breaker reset. <a href="#fc-e8">FC E8</a> is a registration error: enter the SAID number again, and select the right appliance type and model. The other FC codes on Whirlpool's index were not opened on 21 Nov 2026 and are not in the table.</p>
 {compare}
@@ -1320,7 +1422,7 @@ def _wp_f1e1_page():
         ("/codes/whirlpool/oven/f2-e1/", "Whirlpool F2 E1", "Check the grates while the range is cool, then reset power."),
         ("/codes/whirlpool/oven/#f3-e1", "Whirlpool F3 E1", "The sensor sentence, in the range table. It is not this page."),
         ("/codes/ge/oven/", "GE F0 and F1", "GE groups F0 and F1 as a keypanel fault and often a keypanel replacement."),
-        ("/codes/samsung/oven/c-f0/", "Samsung C-F0", "A communication error, with a firmware note on three induction model families."),
+        ("/codes/samsung/oven/#c-f0", "Samsung C-F0", "A communication error, with a firmware note on three induction model families."),
     ], "Codes people mix up with F1 E1", "nr-mid")
     end = _oven_reads([
         ("/codes/whirlpool/oven/", "All Whirlpool range F codes", "The table of every range page opened 21 Nov 2026, including the ones that share this sentence."),
@@ -1350,7 +1452,7 @@ def _wp_f1e1_page():
 <p>That is the whole owner procedure on the F1 E1 page. Whirlpool then says to schedule service. Do not open the control or the wiring to see which one it is. On a gas range, shut the gas supply off before any inspection past this reset. The same control sentence, checked the same day, is on F1 E0, F1 E2, F1 E5, F1-7, F1-9, F1-E, bare F3, and bare F6. Those stay on the <a href="/codes/whirlpool/oven/">range table</a> rather than as copies of this page. F1 E7 and F1 E9 are close but not the same: they name the appliance control board.</p>
 {mid}
 <h2>Codes that look related and are not</h2>
-<p><a href="/codes/whirlpool/oven/f2-e1/">F2 E1</a> starts with the cooktop grates, and only then names the keypad, the control, or the wiring. <a href="/codes/whirlpool/oven/#f3-e1">F3 E1</a> names the oven temperature sensor, the control, or the wiring. So does bare F1, which is easy to confuse with F1 E1 if the display is hard to read. Write down the full code before you pick a row. <a href="/codes/ge/oven/">GE</a> uses F1 for the keypanel, often as a replacement, after a 1 to 2 minute breaker reset. <a href="/codes/samsung/oven/c-f0/">Samsung C-F0</a> is a communication error, and on three induction model families Samsung publishes a SmartThings firmware update. None of those steps are on Whirlpool's F1 E1 page.</p>
+<p><a href="/codes/whirlpool/oven/f2-e1/">F2 E1</a> starts with the cooktop grates, and only then names the keypad, the control, or the wiring. <a href="/codes/whirlpool/oven/#f3-e1">F3 E1</a> names the oven temperature sensor, the control, or the wiring. So does bare F1, which is easy to confuse with F1 E1 if the display is hard to read. Write down the full code before you pick a row. <a href="/codes/ge/oven/">GE</a> uses F1 for the keypanel, often as a replacement, after a 1 to 2 minute breaker reset. <a href="/codes/samsung/oven/#c-f0">Samsung C-F0</a> is a communication error, and on three induction model families Samsung publishes a SmartThings firmware update. None of those steps are on Whirlpool's F1 E1 page.</p>
 {compare}
 <h2>When to call a technician</h2>
 <p>{E(r["service"])}</p>
@@ -1381,7 +1483,7 @@ def _wp_f2e1_page():
         ("/codes/whirlpool/oven/f1-e1/", "Whirlpool F1 E1", "Oven control or wiring, with no grate check."),
         ("/codes/whirlpool/oven/#f2-e0", "Whirlpool F2 E0", "The keypad sentence without the grate step. It lives in the range table."),
         ("/codes/ge/oven/", "GE oven F2", "GE's F2 is an over-temperature code, not a grate code."),
-        ("/codes/samsung/oven/door/", "Samsung door code", "A different oven, and a plunger check rather than cooktop grates."),
+        ("/codes/samsung/oven/#door", "Samsung door code", "A different oven, and a plunger check rather than cooktop grates."),
     ], "What to open if F2 E1 is not your code", "nr-mid")
     end = _oven_reads([
         ("/codes/whirlpool/oven/", "Whirlpool range F-code table", "Every range page opened 21 Nov 2026, with the part each one names."),
@@ -1414,7 +1516,7 @@ def _wp_f2e1_page():
 <p>F2 E0, F2 E2, F2 E3, F2 E4, F2 E5, and F2 E6 use the keypad sentence and do not ask about the grates. Those rows are on the <a href="/codes/whirlpool/oven/">range table</a>. Bare F2 is a different page again: it names the oven temperature sensor, the control, or the wiring. Read the full display. F2 and F2 E1 are not the same code.</p>
 {mid}
 <h2>What this is not</h2>
-<p><a href="/codes/whirlpool/oven/f1-e1/">F1 E1</a> skips the grates and names the oven control. <a href="/codes/ge/oven/">GE's F2</a> says the oven temperature exceeded a preset threshold. The GE page's owner step is a 1 to 2 minute breaker reset, with service if it returns. It does not mention grates. <a href="/codes/samsung/oven/door/">Samsung's door code</a> is a plunger at the door, about three quarters of an inch when the door is open. Cooktop grates do not clear a Samsung door code, and a Samsung plunger check does not clear Whirlpool F2 E1.</p>
+<p><a href="/codes/whirlpool/oven/f1-e1/">F1 E1</a> skips the grates and names the oven control. <a href="/codes/ge/oven/">GE's F2</a> says the oven temperature exceeded a preset threshold. The GE page's owner step is a 1 to 2 minute breaker reset, with service if it returns. It does not mention grates. <a href="/codes/samsung/oven/#door">Samsung's door code</a> is a plunger at the door, about three quarters of an inch when the door is open. Cooktop grates do not clear a Samsung door code, and a Samsung plunger check does not clear Whirlpool F2 E1.</p>
 {compare}
 <h2>When to call a technician</h2>
 <p>{E(r["service"])}</p>
@@ -1429,6 +1531,51 @@ def _wp_f2e1_page():
         ld["image"] = url(OVEN_THUMB)
     write(path, page(path, "Whirlpool F2 E1: Check the Grates First", desc, body, [ld, faq_ld(faqs)],
                     [("/", "Home"), ("/codes/", "Error codes"), ("/codes/whirlpool/oven/", "Whirlpool oven"), (path, "F2 E1")], lastmod=TODAY5))
+
+def archive_and_prune():
+    """Copy retired child HTML into archive/, then remove it from the public path."""
+    keep = set()
+    for r in ROWS:
+        if r["individual"]:
+            keep.add(code_path(r).strip("/"))
+    archive_root = os.path.join(ROOT, "archive", "retired-code-pages")
+    os.makedirs(archive_root, exist_ok=True)
+    doomed = []
+    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, "codes")):
+        if "index.html" not in filenames:
+            continue
+        rel = os.path.relpath(dirpath, ROOT).replace("\\", "/")
+        if len(rel.split("/")) != 4:
+            continue
+        if rel in keep:
+            continue
+        doomed.append((rel, os.path.join(dirpath, "index.html")))
+    for rel, src in doomed:
+        dest_dir = os.path.join(archive_root, rel)
+        os.makedirs(dest_dir, exist_ok=True)
+        dest = os.path.join(dest_dir, "index.html")
+        if not os.path.isfile(dest):
+            raw = open(src, encoding="utf-8").read()
+            raw = re.sub(r'<meta name="robots" content="[^"]*">',
+                         '<meta name="robots" content="noindex, nofollow">', raw, count=1)
+            note = "<!-- Archived 6 Dec 2026. The public URL redirects to the parent hub. This copy is a backup and is not a live page. -->\n"
+            if not raw.startswith("<!-- Archived"):
+                raw = note + raw
+            with open(dest, "w", encoding="utf-8") as f:
+                f.write(raw)
+        os.remove(src)
+        try:
+            os.rmdir(os.path.dirname(src))
+        except OSError:
+            pass
+    lines = ["Retired single code pages, archived 6 Dec 2026.",
+             "Each public URL redirects to the parent hub. These HTML copies are backups.",
+             "They are noindex and blocked in robots.txt. Do not publish them as live pages.",
+             ""]
+    for r in sorted((r for r in ROWS if r.get("source_individual") and not r["individual"]), key=lambda r: code_path(r)):
+        lines.append(code_path(r) + " -> " + listing_path(r["brand"], r["appl"]))
+    with open(os.path.join(archive_root, "README.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
 
 def main():
     # ge/oven (18 Nov) uses TODAY2. lg/oven (19 Nov) uses TODAY3. Other pages keep their
@@ -1470,6 +1617,7 @@ def main():
     not_found()
     images()
     extras()
+    archive_and_prune()
     n = len(set(p for p, _ in PAGES))
     print(n, "sitemap urls", "LAUNCH" if LAUNCH else "PREVIEW noindex")
     if LAUNCH and not re.fullmatch(r"G-[A-Z0-9]+", GA4_ID or ""):

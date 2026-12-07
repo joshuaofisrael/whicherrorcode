@@ -68,6 +68,9 @@ def src(*keys):
     return [SITES[k] for k in keys]
 
 # code, aliases, meaning, checks, service, sources, individual, extra
+# individual=True records a child URL that existed before 6 Dec 2026.
+# build.py keep_child publishes that URL only for a hand written article.
+# Every other True flag is retired: the hub keeps the text, and _redirects sends the old URL to the hub.
 def row(code, aliases, meaning, checks, service, sources, individual=False, extra="", gas=False, water=False):
     return dict(code=code, aliases=aliases, meaning=meaning, checks=checks, service=service,
                 sources=sources, individual=individual, extra=extra, gas=gas, water=water)

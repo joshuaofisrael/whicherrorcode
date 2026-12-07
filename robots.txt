@@ -1,58 +1,77 @@
 User-agent: *
 Allow: /
+Disallow: /archive/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /archive/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /archive/
 
 User-agent: Mediapartners-Google
 Allow: /
+Disallow: /archive/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /archive/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /archive/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /archive/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /archive/
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /archive/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /archive/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /archive/
 
 User-agent: Claude-User
 Allow: /
+Disallow: /archive/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /archive/
 
 User-agent: Applebot
 Allow: /
+Disallow: /archive/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /archive/
 
 User-agent: DuckAssistBot
 Allow: /
+Disallow: /archive/
 
 User-agent: Amazonbot
 Allow: /
+Disallow: /archive/
 
 User-agent: CCBot
 Allow: /
+Disallow: /archive/
 
 User-agent: Bytespider
 Allow: /
+Disallow: /archive/
 
 Sitemap: https://whicherrorcode.com/sitemap.xml
