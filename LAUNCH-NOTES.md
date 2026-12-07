@@ -24,7 +24,7 @@ python3 _build/check.py --launch
 python3 _build/legal_gate.py check
 ```
 
-`./deploy.sh --launch` runs those three commands and does not push. The launch build removes `noindex` from the robots meta tag, keeps root-relative paths and the `whicherrorcode.com` CNAME, and keeps the sitemap (with `lastmod`), robots.txt, llms.txt, and the IndexNow key file. Google Analytics 4 is requested only after the visitor accepts the consent banner. Then commit and push.
+`./deploy.sh --launch` runs those three commands and does not push. The launch build removes `noindex` from the robots meta tag, keeps root-relative paths and the `whicherrorcode.com` CNAME, and keeps the sitemap (with `lastmod`), robots.txt, llms.txt, and the IndexNow key file. Google Analytics 4 loads on every page. Consent Mode v2 grants analytics storage outside the EEA, the UK, and Switzerland, and denies it there until Accept. A stored Reject keeps analytics storage denied. Then commit and push.
 
 ## 4. GitHub Pages custom domain
 - Confirm `https_certificate` and enforce HTTPS when the certificate is approved.
@@ -33,7 +33,7 @@ python3 _build/legal_gate.py check
 
 ## 5. Analytics, Search Console, Bing
 - Cloudflare Web Analytics loads on every launch page and does not use cookies. Add the host to the traffic list.
-- Google Analytics 4 loads only after Accept on the banner. Consent Mode v2 starts denied. Cookie settings in the footer opens the banner again. The privacy policy names Google Analytics 4 and Cloudflare Web Analytics.
+- Google Analytics 4 loads on every page. In the EEA, the UK, and Switzerland, analytics cookies wait for Accept, and before that only cookieless pings are sent. Elsewhere, analytics is on unless the visitor rejects. Cookie settings in the footer opens the banner again. The privacy policy names Google Analytics 4 and Cloudflare Web Analytics.
 - Verify the domain property and submit https://whicherrorcode.com/sitemap.xml.
 - Bing import needs a Microsoft sign in. After launch, `./indexnow.sh` pings the sitemap URLs.
 

@@ -2,7 +2,7 @@
 """Which Error Code static site builder. Run from the repo root.
 
   python3 _build/build.py            # pre launch: noindex on every page, root paths, CNAME
-  python3 _build/build.py --launch   # domain live: indexable, Cloudflare beacon, GA4 after consent
+  python3 _build/build.py --launch   # domain live: indexable, Cloudflare beacon, GA4 Consent Mode v2
 
 NOINDEX is the single pre launch flag. Paths are always root relative.
 Canonicals always use https://whicherrorcode.com/.
@@ -41,6 +41,12 @@ FORM_ENDPOINT = "https://formsubmit.co/joshuaofisrael@gmail.com"
 CONTACT_EMAIL = "joshuaofisrael@gmail.com"
 # Public GA4 measurement id. Empty until the owner pastes G-XXXXXXXXXX. Not a secret.
 GA4_ID = "G-MNR4EL37WN"
+# EEA (EU 27 plus IS, LI, NO) plus GB and CH. The region default is emitted first.
+CONSENT_REGIONS = (
+    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
+    "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK",
+    "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
+)
 # AdSense publisher id. Head script + meta only; no ad units until approval.
 ADSENSE_CLIENT = "ca-pub-5681559774142917"
 LEGAL_LINE = "Which Error Code is a trade name of Joshua Israel Ventures LLC, a Florida limited liability company."
@@ -132,11 +138,24 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, noindex=False, robot
     robots = "noindex, follow" if force_no else "index, follow, max-image-preview:large"
     if LAUNCH:
         beacon = (f"<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{\"token\": \"{CF_BEACON_TOKEN}\"}}'></script><!-- End Cloudflare Web Analytics -->")
-        # Consent Mode v2 defaults are denied. consent.js requests gtag only after Accept.
+        # Consent Mode v2, advanced. gtag.js loads on every visit. The region default
+        # (analytics denied) is first. Everywhere else analytics is granted. A stored
+        # choice updates consent before config. Reject wins. Ads stay denied.
+        regions = "['" + "','".join(CONSENT_REGIONS) + "']"
         ga4 = (
             "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-            "gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});</script>"
-            f'<script src="/assets/consent.js?v=1" defer data-ga4-loader="1" data-ga4-id="{E(GA4_ID)}" data-ga4-src="https://www.googletagmanager.com/gtag/js"></script>'
+            "gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':"
+            + regions +
+            ",'wait_for_update':500});"
+            "gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'granted'});"
+            "try{var wec=localStorage.getItem('wec-consent');"
+            "if(wec==='rejected')gtag('consent','update',{'analytics_storage':'denied'});"
+            "else if(wec==='accepted')gtag('consent','update',{'analytics_storage':'granted'});}"
+            "catch(e){}"
+            "</script>"
+            f'<script async src="https://www.googletagmanager.com/gtag/js?id={E(GA4_ID)}"></script>'
+            f"<script>gtag('js',new Date());gtag('config','{E(GA4_ID)}');</script>"
+            '<script src="/assets/consent.js?v=2" defer></script>'
         )
         # Publisher verification only: client script + account meta, no ad units on the page.
         adsense = ""  # AdSense detached 21 Nov 2026 until the account is approved (see seo-central/site-seo-rules.md). Do not re-add.
@@ -1078,12 +1097,12 @@ def about_legal():
         "/privacy/": ("Privacy Policy", f'''<p>Last updated {TODAY3_H}. This policy explains how Which Error Code, whicherrorcode.com, handles information. {LEGAL_LINE}</p>
 <h2 id="analytics">Analytics</h2><p>When the site is on its own domain, launch pages can load two analytics tools.</p>
 <p>Cloudflare Web Analytics counts page views. It does not use cookies and it does not track you across other sites. The beacon loads with each launch page.</p>
-<p>Google Analytics 4 (GA4) stays off until you accept the banner. Consent Mode v2 starts with analytics storage, ad storage, ad user data, and ad personalization denied. The GA4 script is requested only after you accept. Reject leaves that script unloaded. Cookie settings in the footer opens the same choice. Accept allows analytics storage on this site only. Ad storage, ad user data, and ad personalization stay denied until we show ad units that need them. The preview build does not include the Cloudflare beacon or the GA4 script. The site owner pastes the measurement id into the launch build before those hits are sent.</p>
+<p>Google Analytics 4 (GA4) loads on every visit. In the EEA, the UK, and Switzerland, analytics cookies are set only after you click Accept, and before that only cookieless pings are sent. Elsewhere, analytics is on by default. You can turn it off with Reject or Cookie settings, or with the Google Analytics opt-out add-on. Cookie settings in the footer opens the same choice. Accept allows analytics storage on this site only. Ad storage, ad user data, and ad personalization stay denied until we show ad units that need them. The preview build does not include the Cloudflare beacon or the GA4 script. The site owner pastes the measurement id into the launch build before those hits are sent.</p>
 <h2>Contact</h2><p>If you email {CONTACT_EMAIL} or use the contact form, we receive your name, email address, and message so we can reply. The form is handled by FormSubmit. We keep messages only as long as we need them to respond.</p>
 <h2 id="advertising">Advertising</h2><p>Which Error Code uses Google AdSense for future display advertising. Launch pages include the AdSense account meta tag and the AdSense script for publisher verification (publisher id {ADSENSE_CLIENT}). This version does not place ad units on the page, so you should not see ads in the article body yet.</p>
 <h2>Google advertising cookies and your choices</h2><p>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="nofollow noopener">Google Ads Settings</a>. Alternatively, you can opt out of a third-party vendor's use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info/choices</a>. For more information, see <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">how Google uses information from sites or apps that use its services</a>.</p>
 <p>When ad units go live, Consent Mode will keep ad storage denied until you accept advertising cookies where the law requires that choice. You can opt out of personalized advertising at Google Ads Settings and aboutads.info. See the <a href="/ad-disclosure/">advertising disclosure</a> and the site <a href="/ads.txt">ads.txt</a> file.</p>
-<h2>Cookies</h2><p>These pages do not set their own cookies. Cloudflare Web Analytics does not use cookies. Your banner choice is stored in this browser's local storage, not in a cookie. If you accept Google Analytics 4, Google may set analytics cookies for this site. Choose Reject, or open Cookie settings and reject later, and the GA4 script is not requested. The AdSense verification script may still load; it does not show ad units on this version.</p>
+<h2>Cookies</h2><p>These pages do not set their own cookies. Cloudflare Web Analytics does not use cookies. Your banner choice is stored in this browser's local storage, not in a cookie. Google Analytics 4 loads on every visit. In the EEA, the UK, and Switzerland, Google sets analytics cookies only after you click Accept, and before that only cookieless pings are sent. Elsewhere, analytics cookies are on by default. Choose Reject, or open Cookie settings and reject later, to turn analytics off. You can also use the Google Analytics opt-out add-on. The AdSense verification script may still load; it does not show ad units on this version.</p>
 <h2>Hosting</h2><p>The site is hosted on GitHub Pages, which may log IP addresses for security.</p>
 <h2>Your rights</h2><p>You can ask us to access, correct, or delete personal information we hold. Use the <a href="/contact/">contact page</a>. Residents of some states and countries have additional rights, which we will honor.</p>
 <h2>Children</h2><p>The site is a general audience site and is not directed at children under 13. We do not knowingly collect personal information from children.</p>

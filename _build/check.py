@@ -5,7 +5,7 @@ Launch mode reads the robots meta tag only. The HTML comment noindex-flag
 stays on every page, including after launch, so a raw "noindex" text search
 is a false positive.
 
---launch also requires the Cloudflare beacon and the GA4 loader on every page,
+--launch also requires the Cloudflare beacon and the unconditional GA4 tag on every page,
 and fails with ga4-id-empty while GA4_ID in _build/build.py is blank.
 """
 import glob, re, json, os, sys, html
@@ -98,10 +98,19 @@ for f in files:
     if LAUNCH:
         if "static.cloudflareinsights.com/beacon.min.js" not in h:
             fail(f"nobeacon {rel}")
-        if 'data-ga4-loader="1"' not in h or "/assets/consent.js" not in h or "https://www.googletagmanager.com/gtag/js" not in h:
+        if "/assets/consent.js" not in h or "https://www.googletagmanager.com/gtag/js?id=" not in h:
             fail(f"noga4 {rel}")
+        if "data-ga4-loader" in h or "data-ga4-src" in h or "ga-disable-" in h:
+            fail(f"ga4-gated-loader {rel}")
         if any(key not in h for key in CONSENT_KEYS) or "'denied'" not in h:
             fail(f"noconsent {rel}")
+        denied_at = h.find("'analytics_storage':'denied'")
+        region_at = h.find("'region':[")
+        granted_at = h.find("'analytics_storage':'granted'")
+        reject_at = h.find("wec==='rejected'")
+        config_at = h.find("gtag('config'")
+        if not (0 <= denied_at < region_at < granted_at < reject_at < config_at):
+            fail(f"noconsent-order {rel}")
         for token in ('id="cookie-banner"', 'id="cookie-accept"', 'id="cookie-reject"', 'id="cookie-settings"'):
             if token not in h:
                 fail(f"consent-ui {rel} {token}")
@@ -109,12 +118,12 @@ for f in files:
             fail(f"noindex {rel}")
         if rel == "404.html" and "noindex" not in rc.lower():
             fail(f"404-indexable {rel}")
-        if GA4 and f'data-ga4-id="{GA4}"' not in h:
+        if GA4 and (f"https://www.googletagmanager.com/gtag/js?id={GA4}" not in h or f"gtag('config','{GA4}')" not in h):
             fail(f"ga4-id-mismatch {rel}")
     else:
         if "noindex" not in rc.lower():
             fail(f"preview-missing-noindex {rel}")
-        if "static.cloudflareinsights.com/beacon.min.js" in h or "data-ga4-loader" in h:
+        if "static.cloudflareinsights.com/beacon.min.js" in h or "data-ga4-loader" in h or "googletagmanager.com/gtag/js" in h:
             fail(f"preview-analytics {rel}")
     if "noindex-flag:" not in h:
         fail(f"flag {rel}")
