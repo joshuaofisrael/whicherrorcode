@@ -35,6 +35,9 @@ TODAY4 = "2026-11-20"
 TODAY4_H = "20 Nov 2026"
 TODAY5 = "2026-11-21"
 TODAY5_H = "21 Nov 2026"
+# TODAY6 is the 29 Dec 2026 quality pass: reread sources, deepen thin hubs, add drain guides.
+TODAY6 = "2026-12-29"
+TODAY6_H = "29 Dec 2026"
 INDEXNOW_KEY = "e5e7fc4f0a0e96a11d330aa8cf3cba1c"
 CF_BEACON_TOKEN = "eac63f2b5dbc4539a2d95249baab6472"
 FORM_ENDPOINT = "https://formsubmit.co/joshuaofisrael@gmail.com"
@@ -223,15 +226,19 @@ def next_reads(items, heading="Keep reading", hid="nr-h"):
     if not items:
         return ""
     cards = []
-    for href, title, blurb, img in items:
+    last = len(items) - 1
+    for i, (href, title, blurb, img) in enumerate(items):
         thumb = ""
+        policy = ""
         if img:
             thumb = (
                 f'<a class="nr-thumb" href="/image-policy/" tabindex="-1" aria-hidden="true">'
                 f'<img src="{E(img)}" alt="" width="320" height="180" loading="lazy"></a>'
             )
+            if i == last and hid == "nr-mid":
+                policy = ' <a href="/image-policy/" class="image-policy-link">Image policy</a>'
         cards.append(
-            f'<li>{thumb}<div><a href="{E(href)}"><strong>{E(title)}</strong></a>'
+            f'<li>{thumb}{policy}<div><a href="{E(href)}"><strong>{E(title)}</strong></a>'
             f"<p>{E(blurb)}</p></div></li>"
         )
     return (
@@ -495,6 +502,41 @@ def whirlpool_dw_listing(rows):
                     [article_ld("Whirlpool dishwasher error codes", path, "Whirlpool Dishwasher", published=TODAY, modified=TODAY4), faq_ld(faqs)],
                     [("/", "Home"), ("/codes/", "Error codes"), (path, "Whirlpool Dishwasher")], lastmod=TODAY4))
 
+CODE_PLUS = {
+    ("samsung", "washer", "4c"): {
+        "title": "Samsung Washer 4C: Water Not Filling",
+        "desc": "Samsung washer 4C means water is not entering. Match the hoses, open both valves, and check the 6 to 8 inch drain hose depth.",
+        "html": """<h2>What Samsung adds on the 4C page</h2>
+<p>Samsung's washer code page treats 4C as a fill fault, also written 4E, nF, and 1 4C. Two details on that page are easy to miss. The supply hoses must not be bent or kinked, and a missing hot water connection can still trigger 4C on a cycle labeled Cold, because the washer may try to use hot water. Flood Safe hoses are not allowed.</p>
+<p>4C2 is a different code. Samsung says 4C2 means the cold supply is extremely hot, usually because the hoses are swapped. Do not treat a swapped hose as a 4C fill fault, and do not treat a closed valve as 4C2. <a href="/codes/samsung/washer/4c2/">4C2</a> is the hose swap. <a href="/codes/samsung/washer/5e/">5E</a> is the drain code, with a different hose measurement.</p>
+<p>If the same letters are on a dishwasher, open <a href="/codes/samsung/dishwasher/4c/">Samsung dishwasher 4C</a>. That page is a water pressure or temperature fault, not this washer fill list. For drain codes across brands, see the <a href="/guides/washer-drain-codes/">washer drain code guide</a>.</p>""",
+    },
+    ("ge", "washer", "ie"): {
+        "title": "GE Washer IE: Check the Water Valves",
+        "desc": "GE washer IE or H2O SUPPLY means water is not entering. Open the valves and wait out the 4 minute lock. Unplugging restarts that timer.",
+        "html": """<h2>The 4 minute lock is the part other brands skip</h2>
+<p>GE's Consumer Help Indicator page lists H2O SUPPLY, IE, or blinking Wash and Rinse lights when water is not entering. The owner check is the house supply: GE asks whether one or both valves were left off after installation or a vacation. Messages can vary by model, so the manual for that washer still wins.</p>
+<p>When the message starts, GE says the washer locks the controls for 4 minutes. Unplugging the washer to skip that wait starts the 4 minute timer over. After 4 minutes, start the cycle again. If the valves are open and the message returns, contact service.</p>
+<p>LG also uses IE for a washer that will not fill, but LG's page does not publish this 4 minute lock. Samsung's fill code is <a href="/codes/samsung/washer/4c/">4C</a>, not IE. Open the brand on the washer. The <a href="/appliances/washers/">washer hub</a> puts fill, drain, and door codes in one table.</p>""",
+    },
+    ("ge", "dryer", "353"): {
+        "title": "GE Combo 353: Clean the Lint Filter",
+        "desc": "GE Profile UltraFast Combo 353 usually means the lint filter is clogged with fabric softener residue. Clean the mesh and foam, then rerun.",
+        "html": """<h2>This code belongs to the UltraFast Combo</h2>
+<p>GE's combo fault page says 353 most often means the lint filter is clogged with fabric softener residue. The filter cleaning page adds that the same fault can show as F353, and that the SmartHQ app can send a Lint Filter Clogged notice. GE publishes these steps for the Profile UltraFast Combo, not as a code for every GE dryer.</p>
+<p>The filter sits between the display and the dispenser drawers. GE says to clean the mesh after every 5th dry cycle, and to wash out waxy softener buildup about every 50 cycles. A wet foam filter can go back in. The mesh should be dry. Never run the combo without the filters in place.</p>
+<p>Code <a href="/codes/ge/dryer/18/">18</a> on the same combo is the drain pump filter, not the lint filter. A standard GE dryer that shows a different code needs that model's manual. Do not copy 353 onto another GE machine.</p>""",
+    },
+    ("lg", "washer", "oe"): {
+        "title": "LG Washer OE: Washer Cannot Drain",
+        "desc": "LG washer OE means the washer cannot drain. Straighten the hose, run spin only, listen for the pump, then clean the drain filter.",
+        "html": """<h2>Listen for the pump before you open the filter</h2>
+<p>LG's front load washer list says OE, also E03 or E21, means the washer cannot drain. A kinked drain hose or a clogged drain pump filter can cause it. LG's order is specific: straighten the hose and run a spin cycle first. If the hose is straight, run spin only and listen for a hum from the drain pump. Power on, Spin Speed to High, then Start.</p>
+<p>If you hear the pump, clean the drain pump filter and keep the drain tube cap tight. If suds caused the fault, LG says to run Tub Clean and use less detergent. If OE returns, LG says the washer may need repair. LG does not publish a standpipe depth on this page. Do not borrow Samsung's 6 to 8 inch rule or Whirlpool's 4.5 inch rule for an LG washer.</p>
+<p>LG also uses OE on dryers, where it is another name for <a href="/codes/lg/dryer/drn/">drn</a>: a full water container or a kinked dryer drain hose. That is a different machine. Washer drain codes by brand are compared on the <a href="/guides/washer-drain-codes/">washer drain guide</a>.</p>""",
+    },
+}
+
 def code_page(r, new=False, day3=False):
     if r["brand"] == "whirlpool" and r["appl"] == "dishwasher":
         whirlpool_dw_code(r)
@@ -502,15 +544,19 @@ def code_page(r, new=False, day3=False):
     d, dh = page_dates(new=new, day3=day3)
     path = code_path(r)
     b, a = BNAME[r["brand"]], ANAME[r["appl"]]
-    title = f"{b} {a} {r['code']} Error Code"
-    if len(title) > 58:
+    plus = CODE_PLUS.get((r["brand"], r["appl"], r["slug"]))
+    if plus:
+        d, dh = TODAY6, TODAY6_H
+    title = plus["title"] if plus else f"{b} {a} {r['code']} Error Code"
+    if not plus and len(title) > 58:
         title = f"{b} {r['code']} {a} Code"
-    desc = f"{b} {a.lower()} code {r['code']}: {r['meaning']} Safe checks from the manufacturer, and when to call a technician."
+    desc = plus["desc"] if plus else f"{b} {a.lower()} code {r['code']}: {r['meaning']} Safe checks from the manufacturer, and when to call a technician."
     aliases = ""
     if r["aliases"]:
         aliases = "<p>The same manufacturer page also lists " + E(", ".join(r["aliases"])) + ".</p>"
     checks = "".join(f"<li>{E(c)}</li>" for c in r["checks"])
     extra = f"<p>{E(r['extra'])}</p>" if r["extra"] else ""
+    plus_html = plus["html"] if plus else ""
     sibs = [x for x in ROWS if x["brand"] == r["brand"] and x["appl"] == r["appl"] and x["slug"] != r["slug"] and x["individual"]][:6]
     sib = "".join(f'<li><a href="{code_path(x)}">{E(x["code"])}</a>: {E(x["meaning"])}</li>' for x in sibs)
     more = f'<h2>More {E(b)} {E(a.lower())} codes</h2><ul>{sib}</ul>' if sib else ""
@@ -534,7 +580,7 @@ def code_page(r, new=False, day3=False):
 {aliases}{extra}
 {safety_for(r)}
 <h2>Checks the manufacturer publishes</h2><ul class="checks">{checks}</ul>
-<h2>When to call a technician</h2><p>{E(r["service"])}</p>
+{plus_html}<h2>When to call a technician</h2><p>{E(r["service"])}</p>
 {compare}
 {water}
 {mid}
@@ -552,6 +598,8 @@ def listing_page(brand, appl, rows, new=False, day3=False):
         whirlpool_dw_listing(rows)
         return
     d, dh = page_dates(new=new, day3=day3)
+    if (brand, appl) in (("samsung", "washer"), ("lg", "washer"), ("ge", "washer"), ("ge", "dryer")):
+        d, dh = TODAY6, TODAY6_H
     path = listing_path(brand, appl)
     b, a = BNAME[brand], ANAME[appl]
     bits = []
@@ -607,6 +655,23 @@ def unique_sources(rows):
                 seen.append(s)
     return seen
 
+BRAND_NOTES = {
+    "samsung": """<p>Samsung washer 4C means water is not entering. Samsung says a missing hot water line can still trigger 4C on a cycle labeled Cold, and Flood Safe hoses are not allowed. 4C2 is the swapped hose code. 5E is the drain code, with a 6 to 8 inch drain hose depth. On a Samsung dishwasher, 4C is a water pressure or temperature fault, not the washer fill list. Samsung's refrigerator code page says not to unplug the refrigerator unless the steps for that code say to.</p>
+<p>Open <a href="/codes/samsung/washer/">Samsung washer codes</a>, <a href="/codes/samsung/dishwasher/">dishwasher codes</a>, or <a href="/codes/samsung/refrigerator/">refrigerator codes</a>. Drain codes across brands are on the <a href="/guides/washer-drain-codes/">washer drain guide</a>.</p>""",
+    "lg": """<p>LG washer OE means the washer cannot drain. LG says to straighten the hose, run spin only, and listen for the pump before cleaning the drain filter. LG dishwasher OE is a different page: clean the filter, keep the drain hose at least 30 cm above the floor, and treat water below the filter as normal. LG dryer OE is another name for drn, a full water container or a kinked dryer drain hose.</p>
+<p>Open <a href="/codes/lg/washer/oe/">LG washer OE</a>, <a href="/codes/lg/dishwasher/oe/">LG dishwasher OE</a>, or <a href="/codes/lg/dryer/drn/">LG dryer drn</a>. LG oven F10 is a door lock fault, not the Frigidaire heat warning that uses the same characters.</p>""",
+    "ge": """<p>GE washer IE, also H2O SUPPLY, means water is not entering. GE says the controls lock for 4 minutes, and unplugging restarts that timer. GE publishes 353 and 18 only for the Profile UltraFast Combo: 353 is the lint filter, 18 is the pump filter. Those are not universal GE dryer codes. GE oven Loc Door is a false lock message with its own reset, separate from Unlock Door after self clean.</p>
+<p>Open <a href="/codes/ge/washer/ie/">GE washer IE</a>, <a href="/codes/ge/dryer/353/">combo code 353</a>, or <a href="/codes/ge/oven/loc-door/">Loc Door</a>.</p>""",
+    "whirlpool": """<p>Whirlpool washer F9 E1 is a long drain. The front load page says the hose must not extend more than 4.5 inches into the standpipe, which is not Samsung's 6 to 8 inch rule. Whirlpool dishwasher F9E1 is a different article: wash the filter, clear the hose, and remove a new disposer's knockout plug. F8E4 is water in the drip tray. A professional install leaves the power on for that code.</p>
+<p>Open <a href="/codes/whirlpool/washer/f9-e1/">washer F9 E1</a>, <a href="/codes/whirlpool/dishwasher/f9e1/">dishwasher F9E1</a>, or <a href="/codes/whirlpool/oven/">Whirlpool oven F codes</a>.</p>""",
+    "maytag": """<p>Maytag washer LF means the washer is taking too long to fill. Maytag says both the hot and the cold faucets have to be open. drn means the washer is not draining properly, and Maytag says that can be an installation problem. Sud is excessive suds. Ofb is an unbalanced load. Dryer AF is restricted airflow, and L2 is low or no line voltage at installation.</p>
+<p>Open <a href="/codes/maytag/washer/">Maytag washer codes</a> or <a href="/codes/maytag/dryer/">Maytag dryer codes</a>. Maytag is not a substitute for a Whirlpool page, even when the machines look related.</p>""",
+    "kitchenaid": """<p>This site covers KitchenAid dishwashers only. F9E1 is a long drain: clean the filter, check the hose, confirm a new disposer's knockout plug is out, and clear the air gap with that air gap maker's instructions. F8E4 is water in the drip tray. H2O, written H20 on KitchenAid's reading chart, means the dishwasher is not detecting water. Other KitchenAid appliance types are not on this site yet.</p>
+<p>Open <a href="/codes/kitchenaid/dishwasher/">KitchenAid dishwasher codes</a> or the <a href="/guides/dishwasher-not-draining-codes/">dishwasher drain guide</a>.</p>""",
+    "bosch": """<p>Bosch washer E18 means the drainage hose is blocked or kinked, and Bosch warns the water may be very hot. E17 is a blocked inlet filter or low pressure. Dishwasher E15 means the safety switch detected water in the base. Bosch says to turn off the water inflow and contact support. E22 is a blocked filter or drain path. Bosch ranges, refrigerators, and dryers are not on this site yet.</p>
+<p>Open <a href="/codes/bosch/washer/">Bosch washer codes</a> or <a href="/codes/bosch/dishwasher/">Bosch dishwasher codes</a>.</p>""",
+}
+
 def brand_pages():
     cards = []
     for slug, name in BRANDS:
@@ -631,16 +696,19 @@ def brand_pages():
             dh, lm = TODAY2_H, TODAY2
         else:
             dh, lm = None, None
+        notes = BRAND_NOTES[slug]
+        dh, lm = TODAY6_H, TODAY6
         body = f'''<article class="prose"><h1>{E(name)} error codes</h1>
 {byline(dh)}
 <p class="answer">Pick the appliance. Every code is cited to a {E(name)} manual or support page. We leave out codes we have not checked on that page.</p>
+{notes}
 <ul class="cols">{"".join(items)}</ul>
 {faq_html(faqs)}
 <p><a href="/brands/">All brands</a> · <a href="/codes/">All error codes</a> · <a href="/guides/safety/">Safety notes</a></p></article>'''
         path = f"/brands/{slug}/"
         covered = [ANAME[appl].lower() for appl, _, _ in APPLS if any(r["brand"] == slug and r["appl"] == appl for r in ROWS)]
         write(path, page(path, f"{name} Appliance Error Codes", f"{name} error codes we verified: {', '.join(covered)}. Each code is cited to a {name} support page.",
-                        body, [article_ld(f"{name} error codes", path, name, modified=lm), faq_ld(faqs)],
+                        body, [article_ld(f"{name} error codes", path, name, published=TODAY, modified=lm), faq_ld(faqs)],
                         [("/", "Home"), ("/brands/", "Brands"), (path, name)], lastmod=lm))
     cards = []
     for slug, name in BRANDS:
@@ -751,6 +819,15 @@ def washer_appliance_page():
                     [article_ld("Washer error codes", path, an, published=TODAY, modified=TODAY4), faq_ld(faqs)],
                     [("/", "Home"), ("/appliances/", "Appliances"), (path, "Washers")], lastmod=TODAY4))
 
+APPL_NOTES = {
+    "dryer": """<p>Dryer codes are not washer codes. LG OE on a dryer is another name for drn: the water container is full or the drain hose is kinked. Samsung dryer HC means the dryer is getting too hot. LG gAS means the dryer is not receiving gas. Confirm the valve is on. Do not open the burner. GE 353 and 18 apply only to the Profile UltraFast Combo.</p>
+<p>If you smell gas, leave and call the gas utility. The <a href="/guides/safety/">safety notes</a> cover the gas shutoff.</p>""",
+    "dishwasher": """<p>A dishwasher that will not drain uses a different code on each brand: Samsung 5E, LG OE, Bosch E22, Whirlpool and KitchenAid F9E1, GE C1 or FTD. LG says water below the filter is normal. Bosch E15 is water in the base, and Bosch says to turn off the water and call support. Samsung says not to reset a code before the matching guide.</p>
+<p>The comparison is on the <a href="/guides/dishwasher-not-draining-codes/">dishwasher drain guide</a>.</p>""",
+    "refrigerator": """<p>Refrigerator codes are not washer codes. Samsung 5E on a fridge is a defrost sensor error, not the washer drain code. GE FF means check frozen food because the temperature is rising. GE DE is demo mode. GE dE, with a lowercase d, is a defrost fault. Samsung says not to unplug the refrigerator unless that code's steps say to. A filter part number is a separate lookup.</p>""",
+    "oven": """<p>Oven F codes are not a shared dictionary. LG F10 is a door lock failure on the upper oven. GE F2 means the oven temperature exceeded a preset threshold. Whirlpool F1 E1 names the oven control. Samsung C-24 is a fast temperature rise, usually a blocked vent. Read the brand on the range before the letters.</p>""",
+}
+
 def appliance_pages():
     for appl, an, plural in APPLS:
         if appl == "washer":
@@ -770,11 +847,12 @@ def appliance_pages():
              "Only the checks written on that brand's page, taken from the manufacturer. Unplug the appliance or switch off the breaker before you move it or open a panel. If it uses gas, shut the gas supply off before any step the manufacturer did not publish."),
         ]
         related = '<p>A filter part number is not an error code. <a href="/filters/">Which water filter fits</a> is a separate page.</p>' if appl == "refrigerator" else ""
-        # oven listing gained GE on 18 Nov and LG on 19 Nov; other appliance pages are unchanged.
-        dh, lm = (TODAY3_H, TODAY3) if appl == "oven" else (None, None)
+        extra = APPL_NOTES.get(appl, "")
+        dh, lm = TODAY6_H, TODAY6
         body = f'''<article class="prose"><h1>{E(an)} error codes</h1>
 {byline(dh)}
 <p class="answer">Brand pages for {E(an.lower())} codes we verified. The same letters can mean different things on another brand, so start with the name on the appliance.</p>
+{extra}
 <ul class="cards">{"".join(items)}</ul>
 {related}
 {faq_html(faqs)}
@@ -854,6 +932,7 @@ def home(search_json):
 <h2>Brands</h2><ul class="cards">{"".join(brand_cards)}</ul>
 <h2>Appliance types</h2><ul class="cols">{"".join(f'<li><a href="/appliances/{p}/">{E(p.capitalize())}</a></li>' for _, _, p in APPLS)}</ul>
 <h2>Refrigerator water filters</h2><p>The filter pages list the official part number, the substitute the manufacturer names, and the brands or notes on that official page. We do not copy compatibility charts from other sites. <a href="/filters/">Open the filter finder</a>.</p>
+<h2>Drain codes by brand</h2><p>A washer that will not drain is Samsung 5E, LG OE, Bosch E18, Whirlpool F9 E1, or Maytag drn. A dishwasher uses another list. The hose numbers do not match across brands. <a href="/guides/washer-drain-codes/">Washer drain codes</a> · <a href="/guides/dishwasher-not-draining-codes/">Dishwasher drain codes</a>.</p>
 <h2>How a page is built</h2><p>We open the manufacturer page, record the code and the checks written there, and link that page. If a code is not on the page, it is not here. Names are plain text. There are no logos and no claim that a brand sponsors this site. <a href="/methodology/">Sources and methods</a>.</p>
 {faq_html(faqs)}'''
     desc = "Look up washer, dryer, dishwasher, refrigerator, and oven error codes, plus the official fridge water filter number. Cited to the manufacturer."
@@ -949,6 +1028,109 @@ def filter_pages():
                                              body, [article_ld("Reset the refrigerator filter light", "/filters/reset-filter-light/"), faq_ld(faqs)],
                                              [("/", "Home"), ("/filters/", "Water filters"), ("/filters/reset-filter-light/", "Filter light")]))
 
+def guide_washer_drain():
+    path = "/guides/washer-drain-codes/"
+    faqs = [
+        ("Which washer code means the washer will not drain?",
+         "On the pages checked for this guide, Samsung uses 5E, LG uses OE, Bosch uses E18, Whirlpool uses F9 E1 or F21, and Maytag uses drn. GE Appliances does not have a drain code on this site."),
+        ("Can I use Samsung's drain hose depth on a Whirlpool washer?",
+         "No. Samsung says 6 to 8 inches into the standpipe. Whirlpool's front load F9 E1 page says the hose must not extend more than 4.5 inches. Use the brand on the washer."),
+        ("Is LG OE always a washer drain code?",
+         "No. On an LG washer, OE means the washer cannot drain. On an LG dryer, LG lists OE as another name for drn, a full water container or a kinked dryer drain hose."),
+    ]
+    sources = [
+        ("Samsung US support: washing machine will not drain", "https://www.samsung.com/us/support/troubleshoot/TSG10007110/"),
+        ("Samsung US support: washing machine error codes", "https://www.samsung.com/us/support/troubleshoot/TSG10000997/"),
+        ("LG US support: front load washer error code list", "https://www.lg.com/us/support/help-library/lg-front-load-washer-error-code-list--20155069413456"),
+        ("Whirlpool Product Help: washer F9 E1", "https://producthelp.whirlpool.com/Laundry/Washers/Front_Load_Washers/Error_Codes/%22F%22_Error_Codes/F9_E1_-_Front_Load_Washer"),
+        ("Whirlpool Product Help: washer F21 and F02", "https://producthelp.whirlpool.com/Laundry/Washers/Product_Info/Washer_Product_Assistance/What_is_an_F21_or_F02_Error_Code_on_a_Front_Load_Washer"),
+        ("Bosch US support: washer error codes", "https://www.bosch-home.com/us/en/c/spotlight/blt341dacb48f00c362/owner-support/error-codes/washers"),
+        ("Maytag Product Help: top load HE washer error codes", "https://producthelp.maytag.com/Laundry/Washers/Product_Info/Washer_Product_Assistance/Error_Codes_in_Top_Load_HE_Washers"),
+        ("LG US support: dryer error code list", "https://www.lg.com/us/support/help-library/lg-dryer-error-code-list--20154710772482"),
+    ]
+    body = f'''<article class="prose wide"><h1>Washer drain codes by brand</h1>
+{byline(TODAY6_H)}
+<p class="answer">A washer that will not drain shows a different code on each brand. Samsung uses 5E, LG uses OE, Bosch uses E18, Whirlpool uses F9 E1 or F21, and Maytag uses drn. The hose numbers do not match across brands.</p>
+{SAFETY}
+<h2>Match the brand before the letters</h2>
+<p>LG uses OE when a washer cannot drain. LG also lists OE as another name for drn on its dryers, where the water container is full or the dryer drain hose is kinked. Write down the brand and whether the machine is a washer or a dryer before you open a code page.</p>
+<div class="tablewrap"><table class="list"><thead><tr><th>Brand</th><th>Drain code</th><th>What the maker says</th></tr></thead><tbody>
+<tr><td>Samsung</td><td><a href="/codes/samsung/washer/5e/">5E</a>, also 5C, nd, SE, SC</td><td>Water is not draining at the correct speed, or not at all.</td></tr>
+<tr><td>LG</td><td><a href="/codes/lg/washer/oe/">OE</a>, also E03, E21</td><td>The washer cannot drain. A kinked hose or a clogged pump filter can cause it.</td></tr>
+<tr><td>Bosch</td><td><a href="/codes/bosch/washer/e18/">E18</a>, also F18</td><td>The drainage hose is blocked or kinked. Bosch warns the water may be very hot.</td></tr>
+<tr><td>Whirlpool</td><td><a href="/codes/whirlpool/washer/f9-e1/">F9 E1</a></td><td>Long drain. Some top load displays show drn.</td></tr>
+<tr><td>Whirlpool</td><td><a href="/codes/whirlpool/washer/f21/">F21</a>, also F02</td><td>Drain time is longer than expected. That page adds HE detergent.</td></tr>
+<tr><td>Maytag</td><td><a href="/codes/maytag/washer/#drn">drn</a></td><td>The washer is not draining properly. Maytag says this can be an installation problem.</td></tr>
+</tbody></table></div>
+<p>GE Appliances has no washer drain code on this site. Its washer page lists IE, UE, dE, and FE. If a GE washer will not drain and shows none of those, use the manual for that model.</p>
+<h2>The drain hose numbers disagree</h2>
+<p>Samsung's will not drain guide says the hose should sit 6 to 8 inches into the standpipe or sink, stay secured, not form an airtight seal, and not be kinked. The drain should be at least 18 inches high, or 24 inches for a wash basin, and not higher than 96 inches, or 35 inches for a wash basin. Samsung says not to use a drain hose extension kit, and not to remove the screw that holds the hose to the back of the washer.</p>
+<p>Whirlpool's front load F9 E1 page goes the other way on insertion. The hose must not extend more than 4.5 inches (113 mm) into the standpipe or laundry tub, because water can siphon back. Whirlpool asks for the U shaped hose form, says not to tape the hose into the pipe, and says there must be an air gap. The maximum height on that page is 96 inches from the bottom of the washer.</p>
+<p>A hose pushed 7 inches into the standpipe is inside Samsung's range and past Whirlpool's limit. LG's washer OE page does not give a measurement. It says to straighten or clear the hose. Bosch E18 says to check the hose for kinks. Maytag's drn entry says to check the drain installation against the manual.</p>
+<h2>Pump filter, suds, and level</h2>
+<p>Samsung says to clean the pump filter on a front load washer, and that top load washers do not have a removable pump filter. Let hot water cool for about an hour first. LG says to run spin only and listen for the pump before cleaning the filter, and to run Tub Clean if suds caused OE. Whirlpool says to clean the drain pump filter on models that have one, behind the bottom dispenser drawer, and to clear the small drain holes in the door seal. Whirlpool's F21 page says to use only HE detergent.</p>
+<p>Samsung lists levelling as a 5E check. A washer that is not level may not drain correctly. Other brands more often tie levelling to an unbalanced load, such as Samsung UE or Maytag Ofb. Water still in the drum is a drain problem. Water gone and a drum that will not spin is more often a balance problem.</p>
+<h2>When the maker says to stop</h2>
+<p>If the hose is clear, the filter is clean, and the code returns, each of these makers says to contact service. None of these pages tell an owner to replace the drain pump.</p>
+{faq_html(faqs)}
+{sources_html(sources, f"Samsung drain guide, LG washer list, Whirlpool F9 E1, Bosch washer codes, and Maytag washer codes reread {TODAY6_H}. Which Error Code is not affiliated with these makers.")}
+<p><a href="/appliances/washers/">Washer codes by brand</a> · <a href="/guides/dishwasher-not-draining-codes/">Dishwasher drain codes</a> · <a href="/guides/safety/">Safety notes</a></p>
+</article>'''
+    write(path, page(path, "Washer Drain Codes: 5E, OE, E18, F9 E1",
+                    "Washer drain codes by brand. Samsung 5E, LG OE, Bosch E18, and Whirlpool F9 E1 do not share one hose measurement.",
+                    body, [article_ld("Washer drain codes by brand", path, "washer drain codes", published=TODAY6, modified=TODAY6), faq_ld(faqs)],
+                    [("/", "Home"), ("/guides/washer-drain-codes/", "Washer drain codes")], lastmod=TODAY6))
+
+def guide_dishwasher_drain():
+    path = "/guides/dishwasher-not-draining-codes/"
+    faqs = [
+        ("Which dishwasher code means it will not drain?",
+         "On the pages checked here, Samsung uses 5E, LG uses OE, Bosch uses E22, Whirlpool and KitchenAid use F9E1, and GE Appliances uses C1, C3, or FTD."),
+        ("Is standing water under the filter always a fault?",
+         "LG says standing water below the filter is normal because it traps sewer smells. If water stays above the filter, LG says to request service."),
+        ("Should I clear the code before I check the drain?",
+         "Samsung says to follow the not draining guide before any reset, because clearing the code first leaves the cause in place."),
+    ]
+    sources = [
+        ("Samsung US support: dishwasher error codes", "https://www.samsung.com/us/support/troubleshoot/TSG10004499/"),
+        ("LG US support: dishwasher error codes", "https://www.lg.com/us/support/help-library/lg-dishwasher-guide-to-error-codes--20154823515108"),
+        ("Bosch US support: dishwasher error codes", "https://www.bosch-home.com/us/en/c/spotlight/blta5a02e4f244618c3/owner-support/error-codes/dishwashers"),
+        ("GE Appliances: dishwasher fault codes", "https://products.geappliances.com/appliance/gea-support-search-content?contentId=16673"),
+        ("Whirlpool Product Help: dishwasher F9E1", "https://producthelp.whirlpool.com/Dishwashers/Dishwasher/Error_Code_or_Flashing_Lights/Error_Codes/F9E1_-_Dishwasher"),
+        ("KitchenAid Product Help: dishwasher error codes", "https://producthelp.kitchenaid.com/Dishwashers/Product_Info/Dishwasher_Product_Assistance/Dishwasher_Error_Codes_-_Reading"),
+    ]
+    body = f'''<article class="prose wide"><h1>Dishwasher drain codes by brand</h1>
+{byline(TODAY6_H)}
+<p class="answer">Standing water after a cycle usually means the drain path is blocked. Samsung shows 5E, LG shows OE, Bosch shows E22, Whirlpool and KitchenAid show F9E1, and GE Appliances shows C1, C3, or FTD. The filter, hose, air gap, and disposer checks are similar. The details are not.</p>
+{SAFETY}
+<h2>Which code means the dishwasher is not draining</h2>
+<div class="tablewrap"><table class="list"><thead><tr><th>Brand</th><th>Code</th><th>What the maker says</th></tr></thead><tbody>
+<tr><td>Samsung</td><td><a href="/codes/samsung/dishwasher/5e/">5E</a>, also 5C, SE, SC</td><td>The dishwasher cannot drain. Follow Samsung's not draining guide before a reset.</td></tr>
+<tr><td>LG</td><td><a href="/codes/lg/dishwasher/oe/">OE</a></td><td>The tub is not fully drained.</td></tr>
+<tr><td>Bosch</td><td><a href="/codes/bosch/dishwasher/e22/">E22</a></td><td>Blocked filter, or a blocked pump cover, kinked pump hose, or clogged air gap or drain hose.</td></tr>
+<tr><td>Whirlpool</td><td><a href="/codes/whirlpool/dishwasher/f9e1/">F9E1</a></td><td>Long drain. The dishwasher is not draining.</td></tr>
+<tr><td>KitchenAid</td><td><a href="/codes/kitchenaid/dishwasher/f9e1/">F9E1</a></td><td>Long drain. Clean the filter, hose, disposer, and air gap.</td></tr>
+<tr><td>GE Appliances</td><td><a href="/codes/ge/dishwasher/c1/">C1</a></td><td>Pump out during drain exceeded 2 minutes. Clean the air gap, hose, and disposer.</td></tr>
+<tr><td>GE Appliances</td><td><a href="/codes/ge/dishwasher/ftd/">FTD</a>, also F56</td><td>Failure to drain. Check the drain hose, air gap, and disposer.</td></tr>
+<tr><td>GE Appliances</td><td><a href="/codes/ge/dishwasher/#c3">C3</a></td><td>The dishwasher will not drain. GE lists a 30 second breaker reset.</td></tr>
+</tbody></table></div>
+<p>Lookalikes matter. Whirlpool's washer drain code is F9 E1 with a space. The dishwasher code is F9E1. GE C4 is not a simple drain failure: GE says the machine filled twice after a power failure, and lists a stuck float or a clogged drain or sump. Bosch E15 is water in the base, not a drain code. Bosch says to turn off the water inflow and contact support.</p>
+<h2>Some water at the bottom is normal on LG</h2>
+<p>LG says standing water below the filter is normal because it traps sewer smells. If water stays above the filter, request service. LG also says to clean the filter about once every one or two weeks, and to wait 30 minutes after a cycle so the tub is not hot. The hose end should sit at least 30 cm above the floor.</p>
+<h2>Filter, hose, air gap, disposer</h2>
+<p>Bosch E22 says to wash the filter under running water with mild soap and a soft brush. If the drain pump is blocked or the cover is loose, clear standing water and debris and click the cover shut. Then check the pump hose, the air gap, and the drain hose. KitchenAid F9E1 starts with the filter, then the hose from the dishwasher to the sink. On a new disposer install, the knockout plug has to be removed. If there is an air gap, KitchenAid says to use that air gap maker's instructions.</p>
+<p>GE C1 says to clean the air gap, replace or reposition the hose, and run the disposer. GE C3 lists only a 30 second breaker disconnect. Whirlpool F9E1 covers the filter, hose, disposer knockout plug, and air gap. Samsung's 5E entry points to Samsung's not draining guide and says not to reset the code first.</p>
+<h2>When to stop</h2>
+<p>If the filter is clean, the hose is straight, the air gap and disposer are clear, and the code returns, contact the manufacturer or a technician. Do not replace a drain pump from a video. If water is reaching the floor, shut the supply under the sink.</p>
+{faq_html(faqs)}
+{sources_html(sources, f"Samsung, LG, Bosch, GE Appliances, Whirlpool, and KitchenAid dishwasher pages reread {TODAY6_H}. Which Error Code is not affiliated with these makers.")}
+<p><a href="/appliances/dishwashers/">Dishwasher codes by brand</a> · <a href="/guides/washer-drain-codes/">Washer drain codes</a> · <a href="/guides/safety/">Safety notes</a></p>
+</article>'''
+    write(path, page(path, "Dishwasher Drain Codes: 5E, OE, E22, F9E1",
+                    "Dishwasher drain codes by brand. Samsung 5E, LG OE, Bosch E22, Whirlpool F9E1, and GE C1 or FTD.",
+                    body, [article_ld("Dishwasher drain codes by brand", path, "dishwasher drain codes", published=TODAY6, modified=TODAY6), faq_ld(faqs)],
+                    [("/", "Home"), ("/guides/dishwasher-not-draining-codes/", "Dishwasher drain codes")], lastmod=TODAY6))
+
 def guide_safety():
     faqs = [
         ("Should I unplug the appliance before I look up a code?", "You can read the code with the appliance on. Unplug it, or switch off the breaker, before you pull it out, remove a panel, or clean a filter."),
@@ -1017,14 +1199,21 @@ def simple(path, title, desc, h1, inner, crumb, faqs=None):
     write(path, page(path, title, desc, body, ld, [("/", "Home"), (path, crumb)]))
 
 def about_legal():
-    simple("/about/", f"About {BRAND}", "What Which Error Code is and how the pages are checked.", "About Which Error Code", f'''
-{byline()}
-<p>{BRAND} is an independent guide to home appliance error codes and to the official refrigerator water filter number. The question on every code page is the same: what does this code mean, which checks did the manufacturer publish, and when should you call a technician?</p>
+    about_body = f'''<article class="prose"><h1>About Which Error Code</h1>
+{byline(TODAY6_H)}
+<p>{BRAND} is an independent guide to home appliance error codes and to the official refrigerator water filter number. Each code page answers three things: what the manufacturer says the code means, which checks that manufacturer publishes for an owner, and when the maker says to stop and call a technician.</p>
 <h2>What we cover</h2>
-<p>Washers, dryers, dishwashers, refrigerators, and ovens from Samsung, LG, GE Appliances, Whirlpool, Maytag, KitchenAid, and Bosch, where we have read an official page. Filter pages cover cartridges whose official product page we have read.</p>
+<p>Washers, dryers, dishwashers, refrigerators, and ovens from Samsung, LG, GE Appliances, Whirlpool, Maytag, KitchenAid, and Bosch, where we have read an official page. Filter pages cover cartridges whose official product page we have read. Two guides compare drain codes across brands, because the same letters do not mean the same check on every machine.</p>
+<h2>Why the brand comes first</h2>
+<p>Appliance codes are not a shared standard. Samsung washer 4C is a fill fault. LG washer OE is a drain fault. GE washer IE is a fill fault with a 4 minute control lock. Whirlpool washer F9 E1 limits drain hose insertion to 4.5 inches. Samsung's washer drain guide says 6 to 8 inches. A page that ignores the brand can send you to the wrong hose rule.</p>
+<h2>How a code gets onto the site</h2>
+<p>A code is added only after the manufacturer's support page or manual has been read. The page names that source and the date it was read. Repair blogs, parts shops, forums, and videos are not sources. If the maker gives no owner procedure, the page says that and stops.</p>
 <h2>Independence</h2>
-<p>{BRAND} is not affiliated with, endorsed by, or sponsored by any appliance maker. Brand names are plain text. We do not show logos.</p>
-<p>See <a href="/methodology/">sources and methods</a>. Send a correction from the <a href="/contact/">contact page</a>.</p>''', "About")
+<p>{BRAND} is not affiliated with, endorsed by, or sponsored by any appliance maker. Brand names are plain text. We do not show logos, sell parts, or book repairs.</p>
+<p>See <a href="/methodology/">sources and methods</a>. Send a correction from the <a href="/contact/">contact page</a>.</p></article>'''
+    write("/about/", page("/about/", f"About {BRAND}", "Who runs Which Error Code, how codes are checked against manufacturer pages, and how to send a correction.",
+                         about_body, article_ld("About Which Error Code", "/about/", published=TODAY, modified=TODAY6),
+                         [("/", "Home"), ("/about/", "About")], lastmod=TODAY6))
     simple("/methodology/", f"Sources and Methods | {BRAND}", "How Which Error Code checks error codes and water filter numbers.", "Sources and methods", f'''
 {byline()}
 <h2>Error codes</h2>
@@ -1036,7 +1225,7 @@ def about_legal():
 <h2>Safety</h2>
 <p>The unplug and gas notes are our safety framing. They are separate from the manufacturer's steps, and the page says so when the manufacturer gives a different instruction, as Samsung does for many refrigerator codes.</p>
 <h2>Dates</h2>
-<p>Last verified is the date we read the source, {TODAY_H}. We change that date when the content changes, not on every rebuild.</p>
+<p>Last verified is the date we read the source. Pages reread on {TODAY6_H} carry that date. We change the date when the content changes, not on every rebuild.</p>
 <p><a href="/contact/">Report an error</a>.</p>''', "Sources and methods")
     simple("/image-policy/", f"Image Policy | {BRAND}", "How Which Error Code handles images and trademarks.", "Image policy", f'''
 <p>Last updated {TODAY_H}.</p>
@@ -1075,15 +1264,14 @@ def about_legal():
 <h2>Indemnity</h2><p>You agree to indemnify Joshua Israel Ventures LLC against claims arising from your misuse of the site or your breach of these terms.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of the State of Florida, United States, without regard to conflict of law rules. Courts in Florida have jurisdiction, and you consent to it.</p>
 <h2>Changes</h2><p>We may update these terms. The date above is the latest version. Questions: <a href="/contact/">contact</a>.</p>'''),
-        "/privacy/": ("Privacy Policy", f'''<p>Last updated {TODAY3_H}. This policy explains how Which Error Code, whicherrorcode.com, handles information. {LEGAL_LINE}</p>
+        "/privacy/": ("Privacy Policy", f'''<p>Last updated {TODAY6_H}. This policy explains how Which Error Code, whicherrorcode.com, handles information. {LEGAL_LINE}</p>
 <h2 id="analytics">Analytics</h2><p>When the site is on its own domain, launch pages can load two analytics tools.</p>
 <p>Cloudflare Web Analytics counts page views. It does not use cookies and it does not track you across other sites. The beacon loads with each launch page.</p>
 <p>Google Analytics 4 (GA4) stays off until you accept the banner. Consent Mode v2 starts with analytics storage, ad storage, ad user data, and ad personalization denied. The GA4 script is requested only after you accept. Reject leaves that script unloaded. Cookie settings in the footer opens the same choice. Accept allows analytics storage on this site only. Ad storage, ad user data, and ad personalization stay denied until we show ad units that need them. The preview build does not include the Cloudflare beacon or the GA4 script. The site owner pastes the measurement id into the launch build before those hits are sent.</p>
 <h2>Contact</h2><p>If you email {CONTACT_EMAIL} or use the contact form, we receive your name, email address, and message so we can reply. The form is handled by FormSubmit. We keep messages only as long as we need them to respond.</p>
-<h2 id="advertising">Advertising</h2><p>Which Error Code uses Google AdSense for future display advertising. Launch pages include the AdSense account meta tag and the AdSense script for publisher verification (publisher id {ADSENSE_CLIENT}). This version does not place ad units on the page, so you should not see ads in the article body yet.</p>
-<h2>Google advertising cookies and your choices</h2><p>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="nofollow noopener">Google Ads Settings</a>. Alternatively, you can opt out of a third-party vendor's use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info/choices</a>. For more information, see <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">how Google uses information from sites or apps that use its services</a>.</p>
-<p>When ad units go live, Consent Mode will keep ad storage denied until you accept advertising cookies where the law requires that choice. You can opt out of personalized advertising at Google Ads Settings and aboutads.info. See the <a href="/ad-disclosure/">advertising disclosure</a> and the site <a href="/ads.txt">ads.txt</a> file.</p>
-<h2>Cookies</h2><p>These pages do not set their own cookies. Cloudflare Web Analytics does not use cookies. Your banner choice is stored in this browser's local storage, not in a cookie. If you accept Google Analytics 4, Google may set analytics cookies for this site. Choose Reject, or open Cookie settings and reject later, and the GA4 script is not requested. The AdSense verification script may still load; it does not show ad units on this version.</p>
+<h2 id="advertising">Advertising</h2><p>Which Error Code does not show ads and does not load an advertising script on this version. The ads.txt file is kept in place and is empty while advertising is off. See the <a href="/ad-disclosure/">advertising disclosure</a> and <a href="/ads.txt">ads.txt</a>.</p>
+<h2>Google advertising cookies and your choices</h2><p>This version does not use advertising cookies. If ads are added later, this policy will say so before those ads appear. You can still review Google's advertising controls at <a href="https://adssettings.google.com/" rel="nofollow noopener">Google Ads Settings</a> and <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info/choices</a>.</p>
+<h2>Cookies</h2><p>These pages do not set their own cookies. Cloudflare Web Analytics does not use cookies. Your banner choice is stored in this browser's local storage, not in a cookie. If you accept Google Analytics 4, Google may set analytics cookies for this site. Choose Reject, or open Cookie settings and reject later, and the GA4 script is not requested.</p>
 <h2>Hosting</h2><p>The site is hosted on GitHub Pages, which may log IP addresses for security.</p>
 <h2>Your rights</h2><p>You can ask us to access, correct, or delete personal information we hold. Use the <a href="/contact/">contact page</a>. Residents of some states and countries have additional rights, which we will honor.</p>
 <h2>Children</h2><p>The site is a general audience site and is not directed at children under 13. We do not knowingly collect personal information from children.</p>
@@ -1098,13 +1286,13 @@ def about_legal():
 <h2>Reporting infringement</h2><p>If you believe material on this site infringes your copyright, use the <a href="/contact/">contact form</a> and include your name and contact details, a description of the work, the URL on our site, a statement that you have a good faith belief the use is not authorized, a statement under penalty of perjury that the notice is accurate and that you are the owner or authorized to act, and your physical or electronic signature. We will review notices and remove or disable material when that is the right step.</p>
 <h2>Counter notice</h2><p>If your material was removed and you believe that was a mistake, you may send a counter notice through the contact form with the details required by 17 U.S.C. section 512(g).</p>
 <h2>Repeat infringement</h2><p>We will act against repeat infringement when that is appropriate.</p>'''),
-        "/ad-disclosure/": ("Advertising and Affiliate Disclosure", f'''<p>Last updated {TODAY3_H}. {LEGAL_LINE} Which Error Code is free to use. The site has no affiliate links.</p>
-<h2>Google AdSense</h2><p>Launch pages include the Google AdSense publisher script and account meta tag ({ADSENSE_CLIENT}) so the site can be reviewed for AdSense. This version does not place ad units in the article body. When units are added, ads will be labeled as advertising, and this page will say so. See <a href="/ads.txt">ads.txt</a> and the <a href="/privacy/#advertising">privacy policy advertising section</a>.</p>
+        "/ad-disclosure/": ("Advertising and Affiliate Disclosure", f'''<p>Last updated {TODAY6_H}. {LEGAL_LINE} Which Error Code is free to use. The site has no affiliate links.</p>
+<h2>Advertising</h2><p>This version does not show ads and does not load an advertising script. The <a href="/ads.txt">ads.txt</a> file stays published and is empty while advertising is off. If ads are added later, they will be labeled, and this page and the <a href="/privacy/#advertising">privacy policy</a> will say so first.</p>
 <h2>Editorial independence</h2><p>No appliance maker pays for a code to be added or removed. Questions: <a href="/contact/">contact</a>.</p>'''),
     }
     for p, (t, inner) in legal.items():
         body = f'<article class="prose"><h1>{E(t)}</h1>{inner}<p class="legal-line">{LEGAL_LINE}</p></article>'
-        lm = TODAY3 if p in ("/privacy/", "/ad-disclosure/") else None
+        lm = TODAY6 if p in ("/privacy/", "/ad-disclosure/") else None
         write(p, page(p, f"{t} | {BRAND}", clip(f"{t} for Which Error Code, an independent guide to appliance error codes and water filters."), body,
                       article_ld(t, p, published=TODAY, modified=lm or TODAY), [("/", "Home"), (p, t)], lastmod=lm))
 
@@ -1180,6 +1368,8 @@ def extras():
              f"- [All error codes]({url('/codes/')})",
              f"- [Water filters]({url('/filters/')})",
              f"- [Safety]({url('/guides/safety/')})",
+             f"- [Washer drain codes]({url('/guides/washer-drain-codes/')})",
+             f"- [Dishwasher drain codes]({url('/guides/dishwasher-not-draining-codes/')})",
              f"- [Sources and methods]({url('/methodology/')})",
              "",
              "## Brand and appliance pages"]
@@ -1466,6 +1656,8 @@ def main():
     home(idx)
     filter_pages()
     guide_safety()
+    guide_washer_drain()
+    guide_dishwasher_drain()
     about_legal()
     not_found()
     images()
