@@ -1,0 +1,547 @@
+{
+  "generated": "2027-01-01T02:39:20.059Z",
+  "results": [
+    {
+      "target": "local",
+      "base": "http://127.0.0.1:8765",
+      "locale": "US",
+      "gpc": false,
+      "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+      "steps": {
+        "before": {
+          "label": "before",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {}
+        },
+        "afterReject": {
+          "label": "reject",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterWithdrawOpen": {
+          "label": "withdraw-open",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterWithdrawReject": {
+          "label": "withdraw-reject",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterAccept": {
+          "label": "accept",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://cloudflareinsights.com/cdn-cgi/rum",
+            "https://www.google-analytics.com/g/collect"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": "127.0.0.1"
+            },
+            {
+              "name": "_ga",
+              "domain": "127.0.0.1"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "accepted"
+          }
+        }
+      },
+      "ui": {
+        "hasAccept": 1,
+        "hasReject": 1,
+        "hasSettings": 1,
+        "bannerVisible": true
+      }
+    },
+    {
+      "target": "local",
+      "base": "http://127.0.0.1:8765",
+      "locale": "US",
+      "gpc": true,
+      "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+      "steps": {
+        "before": {
+          "label": "before",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterGpc": {
+          "label": "gpc",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        }
+      }
+    },
+    {
+      "target": "local",
+      "base": "http://127.0.0.1:8765",
+      "locale": "EEA-like",
+      "gpc": false,
+      "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+      "steps": {
+        "before": {
+          "label": "before",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {}
+        },
+        "afterReject": {
+          "label": "reject",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterWithdrawOpen": {
+          "label": "withdraw-open",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterWithdrawReject": {
+          "label": "withdraw-reject",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterAccept": {
+          "label": "accept",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://cloudflareinsights.com/cdn-cgi/rum",
+            "https://www.google-analytics.com/g/collect"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": "127.0.0.1"
+            },
+            {
+              "name": "_ga",
+              "domain": "127.0.0.1"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "accepted"
+          }
+        }
+      },
+      "ui": {
+        "hasAccept": 1,
+        "hasReject": 1,
+        "hasSettings": 1,
+        "bannerVisible": true
+      }
+    },
+    {
+      "target": "local",
+      "base": "http://127.0.0.1:8765",
+      "locale": "EEA-like",
+      "gpc": true,
+      "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+      "steps": {
+        "before": {
+          "label": "before",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterGpc": {
+          "label": "gpc",
+          "trackingRequests": [],
+          "cookies": [],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        }
+      }
+    },
+    {
+      "target": "live",
+      "base": "https://whicherrorcode.com",
+      "locale": "US",
+      "gpc": false,
+      "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+      "steps": {
+        "before": {
+          "label": "before",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {}
+        },
+        "afterReject": {
+          "label": "reject",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterWithdrawOpen": {
+          "label": "withdraw-open",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterWithdrawReject": {
+          "label": "withdraw-reject",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterAccept": {
+          "label": "accept",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "accepted"
+          }
+        }
+      },
+      "ui": {
+        "hasAccept": 1,
+        "hasReject": 1,
+        "hasSettings": 1,
+        "bannerVisible": true
+      }
+    },
+    {
+      "target": "live",
+      "base": "https://whicherrorcode.com",
+      "locale": "US",
+      "gpc": true,
+      "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+      "steps": {
+        "before": {
+          "label": "before",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {}
+        },
+        "afterGpc": {
+          "label": "gpc",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {}
+        }
+      }
+    },
+    {
+      "target": "live",
+      "base": "https://whicherrorcode.com",
+      "locale": "EEA-like",
+      "gpc": false,
+      "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+      "steps": {
+        "before": {
+          "label": "before",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {}
+        },
+        "afterReject": {
+          "label": "reject",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterWithdrawOpen": {
+          "label": "withdraw-open",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterWithdrawReject": {
+          "label": "withdraw-reject",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "rejected"
+          }
+        },
+        "afterAccept": {
+          "label": "accept",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {
+            "wec-consent": "accepted"
+          }
+        }
+      },
+      "ui": {
+        "hasAccept": 1,
+        "hasReject": 1,
+        "hasSettings": 1,
+        "bannerVisible": true
+      }
+    },
+    {
+      "target": "live",
+      "base": "https://whicherrorcode.com",
+      "locale": "EEA-like",
+      "gpc": true,
+      "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+      "steps": {
+        "before": {
+          "label": "before",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {}
+        },
+        "afterGpc": {
+          "label": "gpc",
+          "trackingRequests": [
+            "https://www.googletagmanager.com/gtag/js",
+            "https://static.cloudflareinsights.com/beacon.min.js",
+            "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+            "https://www.google-analytics.com/g/collect",
+            "https://cloudflareinsights.com/cdn-cgi/rum"
+          ],
+          "cookies": [
+            {
+              "name": "_ga_MNR4EL37WN",
+              "domain": ".whicherrorcode.com"
+            },
+            {
+              "name": "_ga",
+              "domain": ".whicherrorcode.com"
+            }
+          ],
+          "localStorage": {}
+        }
+      }
+    }
+  ]
+}

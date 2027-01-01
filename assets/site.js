@@ -20,7 +20,7 @@
     }).slice(0, 12);
     if (!hits.length) {
       var li = document.createElement("li");
-      li.textContent = "No matching code in the pages we have checked. Try the brand list, or the code as printed, without spaces.";
+      li.textContent = "No matching code on this site. We fail closed: we do not invent meanings for unknown codes. Use the brand list, your model manual, or the manufacturer's support page.";
       out.appendChild(li);
       return;
     }

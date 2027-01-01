@@ -1,0 +1,88 @@
+{
+  "operator": "Joshua Israel Ventures LLC",
+  "ads_txt_bytes": 0,
+  "ads_txt_empty": true,
+  "pages": [
+    {
+      "path": "/privacy/",
+      "exists": true,
+      "has_llc_line": true,
+      "mentions_adsense": true,
+      "mentions_ga4": true,
+      "contact_email": true,
+      "title": "Privacy Policy | Which Error Code"
+    },
+    {
+      "path": "/terms/",
+      "exists": true,
+      "has_llc_line": true,
+      "mentions_adsense": false,
+      "mentions_ga4": true,
+      "contact_email": false,
+      "title": "Terms of Use | Which Error Code"
+    },
+    {
+      "path": "/disclaimer/",
+      "exists": true,
+      "has_llc_line": true,
+      "mentions_adsense": false,
+      "mentions_ga4": false,
+      "contact_email": false,
+      "title": "Disclaimer | Which Error Code"
+    },
+    {
+      "path": "/copyright/",
+      "exists": true,
+      "has_llc_line": true,
+      "mentions_adsense": false,
+      "mentions_ga4": false,
+      "contact_email": false,
+      "title": "Copyright and DMCA Policy | Which Error Code"
+    },
+    {
+      "path": "/ad-disclosure/",
+      "exists": true,
+      "has_llc_line": true,
+      "mentions_adsense": true,
+      "mentions_ga4": false,
+      "contact_email": false,
+      "title": "Advertising and Affiliate Disclosure | Which Error Code"
+    },
+    {
+      "path": "/contact/",
+      "exists": true,
+      "has_llc_line": false,
+      "mentions_adsense": false,
+      "mentions_ga4": false,
+      "contact_email": true,
+      "title": "Contact Which Error Code"
+    },
+    {
+      "path": "/about/",
+      "exists": true,
+      "has_llc_line": false,
+      "mentions_adsense": false,
+      "mentions_ga4": false,
+      "contact_email": false,
+      "title": "About Which Error Code"
+    },
+    {
+      "path": "/image-policy/",
+      "exists": true,
+      "has_llc_line": false,
+      "mentions_adsense": false,
+      "mentions_ga4": false,
+      "contact_email": false,
+      "title": "Image Policy | Which Error Code"
+    },
+    {
+      "path": "/methodology/",
+      "exists": true,
+      "has_llc_line": false,
+      "mentions_adsense": false,
+      "mentions_ga4": false,
+      "contact_email": false,
+      "title": "Sources and Methods | Which Error Code"
+    }
+  ]
+}

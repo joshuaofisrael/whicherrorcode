@@ -11,8 +11,9 @@ check.py --launch fails while that constant is empty.
 """
 import os, sys, json, html, re, zlib, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from codes import BRANDS, APPLS, GROUPS
+from codes import BRANDS, APPLS, GROUPS as _RAW_GROUPS
 from filters import FILTERS
+from harm_hold import LEGAL_HOLD_HAZARD_DIY, sanitize_groups, write_archive
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAUNCH = "--launch" in sys.argv
@@ -35,6 +36,13 @@ TODAY4 = "2026-11-20"
 TODAY4_H = "20 Nov 2026"
 TODAY5 = "2026-11-21"
 TODAY5_H = "21 Nov 2026"
+# TODAY6 is the 1 Jan 2027 legal-gate harm hold (hazard DIY stripped; consent tightened).
+TODAY6 = "2027-01-01"
+TODAY6_H = "1 Jan 2027"
+
+GROUPS, _HAZARD_ARCHIVE = sanitize_groups(_RAW_GROUPS)
+if LEGAL_HOLD_HAZARD_DIY:
+    write_archive(ROOT, _HAZARD_ARCHIVE)
 INDEXNOW_KEY = "e5e7fc4f0a0e96a11d330aa8cf3cba1c"
 CF_BEACON_TOKEN = "eac63f2b5dbc4539a2d95249baab6472"
 FORM_ENDPOINT = "https://formsubmit.co/joshuaofisrael@gmail.com"
@@ -131,23 +139,29 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, noindex=False, robot
             for i, (p, n) in enumerate(crumbs)) + "</ol></nav>"
     robots = "noindex, follow" if force_no else "index, follow, max-image-preview:large"
     if LAUNCH:
-        beacon = (f"<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{\"token\": \"{CF_BEACON_TOKEN}\"}}'></script><!-- End Cloudflare Web Analytics -->")
+        # Beacon and GA4 load only after Accept (consent.js). IDs stay in markup for config.
+        beacon = (
+            f'<!-- Cloudflare Web Analytics: gated behind consent -->'
+            f'<template id="cf-beacon-hold" data-cf-token="{E(CF_BEACON_TOKEN)}" '
+            f'data-cf-src="https://static.cloudflareinsights.com/beacon.min.js"></template>'
+        )
         # Consent Mode v2 defaults are denied. consent.js requests gtag only after Accept.
         ga4 = (
             "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
             "gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});</script>"
-            f'<script src="/assets/consent.js?v=1" defer data-ga4-loader="1" data-ga4-id="{E(GA4_ID)}" data-ga4-src="https://www.googletagmanager.com/gtag/js"></script>'
+            f'<script src="/assets/consent.js?v=3" defer data-ga4-loader="1" data-ga4-id="{E(GA4_ID)}" '
+            f'data-ga4-src="https://www.googletagmanager.com/gtag/js" data-cf-beacon-token="{E(CF_BEACON_TOKEN)}"></script>'
         )
         # Publisher verification only: client script + account meta, no ad units on the page.
         adsense = ""  # AdSense detached 21 Nov 2026 until the account is approved (see seo-central/site-seo-rules.md). Do not re-add.
         banner = (
             '<div id="cookie-banner" class="cookie-banner" role="region" aria-label="Cookie choices" hidden>'
-            '<p>Google Analytics 4 stays off until you accept. Cloudflare Web Analytics does not use cookies.</p>'
+            '<p>Analytics stay off until you accept. Accept and Reject are equal choices. Global Privacy Control (GPC) is treated as Reject.</p>'
             '<button type="button" class="btn" id="cookie-accept">Accept</button>'
             '<button type="button" class="btn alt" id="cookie-reject">Reject</button></div>'
         )
     else:
-        beacon = "<!-- cf-beacon: added by launch build -->"
+        beacon = "<!-- cf-beacon: added by launch build after consent -->"
         ga4 = ""
         adsense = ""
         banner = ""
@@ -193,8 +207,8 @@ def sources_html(sources, note):
         f"<li>{link(s)}</li>" for s in sources) + f'</ul><p class="note">{note}</p></section>'
 
 SAFETY = '''<aside class="safety"><h2>Safety before any check</h2>
-<p>Unplug the appliance or switch off its breaker before you move it, open a panel, or clean a filter. If it uses gas, shut the gas supply off before you go past the checks the manufacturer published. Do not open a gas valve, an igniter, or a gas line.</p>
-<p>If you smell gas, leave the area and contact your gas utility or emergency services. If water is reaching the floor, shut the supply valve off. Stop and call a technician when the code returns, when the manufacturer says service is required, or when the check is not on the cited page.</p></aside>'''
+<p>Stop using the appliance when the code involves overheating, electrical work, or gas. Turn it off. Unplug the appliance, or switch it off at the breaker. Do not open panels, and do not work on mains voltage, capacitors, burners, igniters, gas valves, or venting.</p>
+<p>If you smell gas, leave immediately and call your gas utility or 911 from a safe place. If water is reaching the floor, shut the supply valve off if you can do so without tools. Use the manufacturer support link on this page, or a licensed technician. This site does not publish DIY repair steps for those hazards.</p></aside>'''
 
 def byline(date_h=None):
     return f'<p class="byline">By {BRAND}. Last verified {date_h or TODAY_H}.</p>'
@@ -280,10 +294,18 @@ def code_path(r):
 def safety_for(r):
     extra = ""
     if r["brand"] == "samsung" and r["appl"] == "refrigerator":
-        extra = "<p>Samsung's refrigerator code page says not to unplug the refrigerator, and not to press buttons to hide a code, unless the steps for that code tell you to. Unplugging can make the fault harder to diagnose. The unplug step in the box above is for checks that require you to move the cabinet or open a panel.</p>"
-    return SAFETY + extra
+        extra = "<p>Samsung's refrigerator code page says not to unplug the refrigerator, and not to press buttons to hide a code, unless the steps for that code tell you to. Unplugging can make the fault harder to diagnose. Even then, do not open panels or attempt electrical repairs; use Samsung support or a licensed technician.</p>"
+    held = ""
+    if r.get("_legal_hold_hazard"):
+        held = (
+            '<p class="note">Hazard DIY hold: overheating, electrical, and gas repair steps that used to appear here '
+            "are withheld. The meaning above is unchanged. Follow the manufacturer support link or a licensed technician.</p>"
+        )
+    return SAFETY + extra + held
 
-def page_dates(new=False, day3=False):
+def page_dates(new=False, day3=False, legal=False):
+    if legal:
+        return TODAY6, TODAY6_H
     if day3:
         return TODAY3, TODAY3_H
     if new:
@@ -333,9 +355,9 @@ DW_THUMB = "/assets/photos/dishwasher-control-panel.webp"
 DW_PAGES = {
     "f8e4": (
         "Whirlpool F8E4: Water in the Drip Tray",
-        "Whirlpool dishwasher F8E4 means water in the drip tray. Empty the tray, check the float, and leave power on after a professional install.",
-        """<p>F8E4 is water in the drip tray, not a failure to fill. <a href="/codes/whirlpool/dishwasher/h2o/">H2O</a> means the dishwasher is not detecting water. <a href="/codes/whirlpool/dishwasher/f8e2/">F8E2</a> is a leak check at the inlet connection. Start here when the display says F8E4.</p>
-<p>Whirlpool splits the steps by how the dishwasher was installed. If you can see water, or the unit was just installed, seat the fittings, reconnect the float, empty the tray, and press Cancel twice. If a professional installed it, Whirlpool says the opposite of a power cut: leave the power on, keep the door closed, turn the water off, and press Cancel once. The unplug line in the safety box does not apply to that second case.</p>"""),
+        "Whirlpool dishwasher F8E4 means water in the drip tray. Stop using the unit and contact Whirlpool or a licensed technician.",
+        """<p>F8E4 is water in the drip tray, not a failure to fill. <a href="/codes/whirlpool/dishwasher/h2o/">H2O</a> means the dishwasher is not detecting water. <a href="/codes/whirlpool/dishwasher/f8e2/">F8E2</a> is related to the fill valve. Start here when the display says F8E4.</p>
+<p>DIY drip-tray, float-switch, and fitting steps are on legal hold because they involve opening service areas near wiring. Stop using the dishwasher, shut the water supply if water is reaching the floor, and use Whirlpool support or a licensed technician.</p>"""),
     "f9e1": (
         "Whirlpool F9E1: Dishwasher Will Not Drain",
         "Whirlpool dishwasher F9E1 is a long drain. Clean the filter, clear the hose, and remove a new disposer's knockout plug.",
@@ -349,26 +371,26 @@ DW_PAGES = {
         "Whirlpool H2O: Dishwasher Not Detecting Water",
         "Whirlpool dishwasher H2O, also shown as H20 or F8E1, means water is not detected. Turn the supply on and unkink the hose.",
         """<p>Three labels, one check. The dedicated page says H2O. The reading chart says H20. The flashing Clean light page says F8E1 or H20. Turn the water on, take the kink out of the supply hose, and press Start. Whirlpool does not say to unplug the dishwasher for this code.</p>
-<p>Water in the wrong place is a different code. <a href="/codes/whirlpool/dishwasher/f8e4/">F8E4</a> is the drip tray. <a href="/codes/whirlpool/dishwasher/f8e2/">F8E2</a> is a leak at the inlet valve connection. Do not empty the drip tray for H2O unless you also see water down there.</p>"""),
+<p>Water in the wrong place is a different code. <a href="/codes/whirlpool/dishwasher/f8e4/">F8E4</a> is the drip tray. <a href="/codes/whirlpool/dishwasher/f8e2/">F8E2</a> is related to the fill valve. Do not open the drip tray for H2O.</p>"""),
     "f8e2": (
         "Whirlpool F8E2: Fill Valve Connection Leak",
-        "Whirlpool dishwasher F8E2 is a fill valve electric error. Look for a leak at the inlet connection, then power cycle. Do not open the valve.",
-        """<p>Whirlpool calls F8E2 a fill valve electric error, then gives one look before the power cut: take the drip tray off and inspect the inlet valve connection for leaks. That leak look is what separates this code from <a href="/codes/whirlpool/dishwasher/f1e1/">F1E1</a>, which is only a power cut. Do not open the valve.</p>
+        "Whirlpool dishwasher F8E2 is a fill valve electric error. Stop using the unit and contact Whirlpool or a licensed technician.",
+        """<p>Whirlpool calls F8E2 a fill valve electric error. DIY drip-tray and inlet-valve inspection steps are on legal hold because they involve opening service areas near wiring. Stop using the dishwasher, shut the water if it is reaching the floor, and use Whirlpool support or a licensed technician.</p>
 <p>If the tray has standing water and the code is F8E4, use the <a href="/codes/whirlpool/dishwasher/f8e4/">F8E4 page</a>. If the dishwasher is not detecting water at all, use <a href="/codes/whirlpool/dishwasher/h2o/">H2O</a>.</p>"""),
     "f1e1": (
         "Whirlpool F1E1: Control Module Reset",
         "Whirlpool dishwasher F1E1 points at the control module. The only published check is a 30 second power cut. Service if it returns.",
         """<p>Whirlpool's F1E1 page names the control module and stops. There is no filter to wash and no hose to straighten. A 30 second power cut is the published check. If the code comes back, schedule service and leave the control closed.</p>
 <p>Count a flashing Clean light before you decide this is the code. The first burst is F and the second burst is E, with about 1 to 2 seconds between them and about 5 seconds before the pattern repeats. One flash and one flash is F1E1. Whirlpool's reading guide uses seven flashes then one flash only as a counting example. It never says what F7E1 means, so that code is not on this site. Seven flashes then two flashes is <a href="/codes/whirlpool/dishwasher/#f7e2">F7E2</a>, the wash motor code on the hub.</p>
-<p>If the display is a code with an owner check, open that page instead: <a href="/codes/whirlpool/dishwasher/f9e1/">F9E1</a> for a long drain, <a href="/codes/whirlpool/dishwasher/f9e2/">F9E2</a> for the drain motor code, <a href="/codes/whirlpool/dishwasher/h2o/">H2O</a> when water is not detected, <a href="/codes/whirlpool/dishwasher/f8e4/">F8E4</a> for the drip tray, and <a href="/codes/whirlpool/dishwasher/f8e2/">F8E2</a> for the inlet connection.</p>"""),
+<p>If the display is a code with an owner check, open that page instead: <a href="/codes/whirlpool/dishwasher/f9e1/">F9E1</a> for a long drain, <a href="/codes/whirlpool/dishwasher/f9e2/">F9E2</a> for the drain motor code, <a href="/codes/whirlpool/dishwasher/h2o/">H2O</a> when water is not detected, <a href="/codes/whirlpool/dishwasher/f8e4/">F8E4</a> for the drip tray, and <a href="/codes/whirlpool/dishwasher/f8e2/">F8E2</a> for the fill valve code.</p>"""),
 }
 
 DW_BLURBS = {
-    "f8e4": "Water in the drip tray. A professional install uses different steps that leave the power on.",
+    "f8e4": "Water in the drip tray. DIY tray steps are on legal hold; use Whirlpool or a technician.",
     "f9e1": "Long drain. Wash the filter, clear the hose, and check a new disposer's knockout plug.",
     "f9e2": "Drain motor code. Hose route and disposer first. Whirlpool does not say to replace the motor.",
     "h2o": "Not detecting water. Same check as H20 and F8E1: supply on, hose straight, press Start.",
-    "f8e2": "Fill valve electric error. Inspect the inlet connection for a leak, then power cycle.",
+    "f8e2": "Fill valve electric error. DIY inlet inspection is on legal hold; use Whirlpool or a technician.",
     "f1e1": "Control module. A 30 second power cut is the only check Whirlpool publishes.",
 }
 
@@ -388,7 +410,7 @@ def _dw_related(skip_slug, mid=True):
         return items[:3]
     rest = items[3:]
     rest.append(("/codes/whirlpool/washer/", "Whirlpool washer codes", "F9 E1 and F21 are washer drain codes. They are not the dishwasher F9E1 steps."))
-    rest.append(("/guides/safety/", "Safety notes", "Unplug before you pull the dishwasher out. Shut the water off if it is reaching the floor."))
+    rest.append(("/guides/safety/", "Safety notes", "Stop for hazardous faults. Shut the water off if it is reaching the floor."))
     return rest[:4]
 
 def _dw_compare():
@@ -413,7 +435,7 @@ def _dw_compare():
 def whirlpool_dw_code(r):
     path = code_path(r)
     title, desc, angle = DW_PAGES[r["slug"]]
-    published = TODAY if r["slug"] == "f1e1" else TODAY4
+    published = TODAY6 if r.get("_legal_hold_hazard") else (TODAY if r["slug"] == "f1e1" else TODAY4)
     aliases = ""
     if r["aliases"]:
         aliases = "<p>Whirlpool also writes this as " + E(", ".join(r["aliases"])) + ".</p>"
@@ -422,29 +444,32 @@ def whirlpool_dw_code(r):
     thumb = article_thumb(DW_THUMB, "Close view of an unbranded dishwasher control panel in daylight", "AI-generated image")
     faqs = [
         (f"What does Whirlpool dishwasher {r['code']} mean?", r["meaning"] + (" " + r["extra"] if r["extra"] else "")),
-        (f"What does Whirlpool say to check for {r['code']}?", " ".join(r["checks"]) + " If water is reaching the floor, shut the supply off. Do not open the control."),
+        (f"What does Whirlpool say to check for {r['code']}?", " ".join(r["checks"])),
         (f"When should I call a technician for {r['code']}?", r["service"]),
     ]
+    checks_heading = "What you can do without tools" if r.get("_legal_hold_hazard") else "Checks Whirlpool publishes"
+    dh = TODAY6_H if r.get("_legal_hold_hazard") else TODAY4_H
+    mod = TODAY6 if r.get("_legal_hold_hazard") else TODAY4
     body = f'''<article class="prose wide"><h1>{E(title)}</h1>
-{byline(TODAY4_H)}
+{byline(dh)}
 {thumb}
 <div class="answer"><p><strong>Meaning:</strong> {E(r["meaning"])}</p></div>
 {aliases}{extra}
 {safety_for(r)}
 {angle}
-<h2>Checks Whirlpool publishes</h2><ul class="checks">{checks}</ul>
+<h2>{checks_heading}</h2><ul class="checks">{checks}</ul>
 {_dw_cards(_dw_related(r["slug"], True), "Related Whirlpool dishwasher codes", "nr-mid")}
 <h2>When to call a technician</h2><p>{E(r["service"])}</p>
 {faq_html(faqs)}
-{sources_html(r["sources"], f"Retrieved {TODAY4_H}. Models differ. If your manual defines {E(r['code'])} differently, the manual wins. {BRAND} is not affiliated with Whirlpool.")}
+{sources_html(r["sources"], f"Retrieved {dh}. Models differ. If your manual defines {E(r['code'])} differently, the manual wins. {BRAND} is not affiliated with Whirlpool.")}
 {_dw_compare()}
 {_dw_cards(_dw_related(r["slug"], False), "Keep reading", "nr-end")}
 <p><a href="/codes/whirlpool/dishwasher/">All Whirlpool dishwasher codes</a> · <a href="/brands/whirlpool/">Whirlpool</a> · <a href="/appliances/dishwashers/">Dishwasher brands</a> · <a href="/guides/safety/">Safety notes</a> · <a href="/codes/">All error codes</a></p>
 </article>'''
     write(path, page(path, title, desc, body,
-                    [article_ld(title, path, f"Whirlpool {r['code']}", published=published, modified=TODAY4), faq_ld(faqs)],
+                    [article_ld(title, path, f"Whirlpool {r['code']}", published=published, modified=mod), faq_ld(faqs)],
                     [("/", "Home"), ("/codes/", "Error codes"), ("/codes/whirlpool/dishwasher/", "Whirlpool Dishwasher"), (path, r["code"])],
-                    lastmod=TODAY4))
+                    lastmod=mod))
 
 def whirlpool_dw_listing(rows):
     path = "/codes/whirlpool/dishwasher/"
@@ -499,13 +524,16 @@ def code_page(r, new=False, day3=False):
     if r["brand"] == "whirlpool" and r["appl"] == "dishwasher":
         whirlpool_dw_code(r)
         return
-    d, dh = page_dates(new=new, day3=day3)
+    d, dh = page_dates(new=new, day3=day3, legal=bool(r.get("_legal_hold_hazard")))
     path = code_path(r)
     b, a = BNAME[r["brand"]], ANAME[r["appl"]]
     title = f"{b} {a} {r['code']} Error Code"
     if len(title) > 58:
         title = f"{b} {r['code']} {a} Code"
-    desc = f"{b} {a.lower()} code {r['code']}: {r['meaning']} Safe checks from the manufacturer, and when to call a technician."
+    if r.get("_legal_hold_hazard"):
+        desc = f"{b} {a.lower()} code {r['code']}: {r['meaning']} Stop using the appliance and contact the manufacturer or a licensed technician."
+    else:
+        desc = f"{b} {a.lower()} code {r['code']}: {r['meaning']} Safe checks from the manufacturer, and when to call a technician."
     aliases = ""
     if r["aliases"]:
         aliases = "<p>The same manufacturer page also lists " + E(", ".join(r["aliases"])) + ".</p>"
@@ -524,16 +552,17 @@ def code_page(r, new=False, day3=False):
     end = oven_next_reads(r["brand"], r["slug"], mid=False) if engage else ""
     faqs = [
         (f"What does {b} {a.lower()} code {r['code']} mean?", r["meaning"] + (" " + r["extra"] if r["extra"] else "")),
-        (f"What can I check on a {b} {a.lower()} showing {r['code']}?", " ".join(r["checks"]) + " Unplug the appliance or switch off its breaker before you move it or open a panel. If it uses gas, shut the gas off before any step the manufacturer did not publish."),
+        (f"What can I check on a {b} {a.lower()} showing {r['code']}?", " ".join(r["checks"])),
         (f"When should I call a technician for {r['code']}?", r["service"]),
     ]
+    checks_heading = "What you can do without tools" if r.get("_legal_hold_hazard") else "Checks the manufacturer publishes"
     body = f'''<article class="prose wide"><h1>{E(b)} {E(a.lower())} code {E(r["code"])}</h1>
 {byline(dh)}
 {thumb}
 <div class="answer"><p><strong>Meaning:</strong> {E(r["meaning"])}</p></div>
 {aliases}{extra}
 {safety_for(r)}
-<h2>Checks the manufacturer publishes</h2><ul class="checks">{checks}</ul>
+<h2>{checks_heading}</h2><ul class="checks">{checks}</ul>
 <h2>When to call a technician</h2><p>{E(r["service"])}</p>
 {compare}
 {water}
@@ -563,12 +592,12 @@ def listing_page(brand, appl, rows, new=False, day3=False):
     faqs = [
         (f"Where do these {b} {a.lower()} codes come from?", f"Each code on this page is taken from the {b} support page linked in Sources. We do not add codes from repair blogs or from another brand."),
         (f"Does {rcode(rows)} mean the same thing on every {b} {a.lower()}?", "No. The manufacturer often says a code applies to some models only, or that the same letters mean something else on another model. Check the manual for your model number."),
-        (f"What should I do before I open a panel on a {b} {a.lower()}?", "Unplug it or switch off the breaker. If it burns gas, shut the gas supply off before any step the manufacturer did not publish. If you smell gas, leave and call your gas utility."),
+        (f"What should I do for a hazardous {b} {a.lower()} code?", "Stop using the appliance. Turn it off and unplug it or switch off the breaker. Do not open panels or gas parts. If you smell gas, leave and call your gas utility or 911. Use the manufacturer support link or a licensed technician."),
     ]
-    gas = " This appliance may burn gas. Shut the gas off before any inspection past the published checks." if appl in ("dryer", "oven") else ""
+    gas = " This appliance may burn gas. Do not open burners, igniters, valves, or venting. If you smell gas, leave and call your gas utility or 911." if appl in ("dryer", "oven") else ""
     fridge_note = ""
     if brand == "samsung" and appl == "refrigerator":
-        fridge_note = "<p>Samsung's refrigerator code page says not to unplug the refrigerator, and not to clear a code from the panel, unless the steps for that code say to. The unplug line above is for when you have to move the cabinet.</p>"
+        fridge_note = "<p>Samsung's refrigerator code page says not to unplug the refrigerator, and not to clear a code from the panel, unless the steps for that code say to. Do not open panels or attempt electrical repairs.</p>"
     engage = day3 and appl == "oven"
     thumb = article_thumb(OVEN_THUMB, f"Unbranded oven control panel for {b} oven codes") if engage else ""
     compare = oven_compare(brand) if engage else ""
@@ -685,7 +714,7 @@ def washer_appliance_page():
         ("Are Whirlpool F9 E1 and F21 the same drain problem?",
          "They are related, and Whirlpool publishes them on two pages. F9 E1 is a long drain, with the hose no more than 4.5 inches into the standpipe and a 96 inch maximum height on the front load page. F21, also shown as F02, is drain time longer than expected. That page adds HE detergent and a Pause/Cancel or 5 minute unplug. It does not repeat the 4.5 inch measurement."),
         ("Which checks are safe on a washer?",
-         "Only the checks written on that brand's page. Unplug the washer or switch off the breaker before you move it or open a panel. Let hot drain water cool before you open a pump filter."),
+         "Only no-tool checks on that brand's page. For overheating, electrical, or gas faults, stop using the washer and contact the manufacturer or a licensed technician."),
     ]
     mid = next_reads([
         ("/codes/whirlpool/washer/f9-e1/", "Whirlpool washer F9 E1", "Long drain: 4.5 inch hose limit, air gap, and the 96 inch height on Whirlpool's front load page.", None),
@@ -697,7 +726,7 @@ def washer_appliance_page():
         ("/codes/ge/washer/ie/", "GE washer IE", "No water entering, plus the 4 minute control lock that unplugging restarts.", None),
         ("/codes/bosch/washer/e18/", "Bosch washer E18", "Blocked or kinked drain hose. Bosch warns the water can still be very hot.", None),
         ("/codes/maytag/washer/lf/", "Maytag washer LF", "Slow fill. Maytag says both the hot and the cold faucets have to be open.", None),
-        ("/guides/safety/", "Safety notes", "Unplug before you move the washer or open a panel. Shut the gas off on a gas dryer or range.", None),
+        ("/guides/safety/", "Safety notes", "Stop for overheating, electrical, or gas faults. Unplug or switch off at the breaker.", None),
     ], "Keep reading", hid="nr-end")
     compare = compare_box(
         "Check another appliance",
@@ -741,7 +770,7 @@ def washer_appliance_page():
 {compare}
 <h2>Brand pages</h2>
 <ul class="cards">{"".join(items)}</ul>
-<p>If the code on your display is not in that brand's list, it is missing because we have not read it on the maker's page. Do not borrow a meaning from the column above. Unplug the washer before you pull it out or open a panel. The <a href="/guides/safety/">safety notes</a> cover that, and they cover the gas shutoff for a dryer or a range.</p>
+<p>If the code on your display is not in that brand's list, it is missing because we have not read it on the maker's page. Do not borrow a meaning from the column above (fail closed). The <a href="/guides/safety/">safety notes</a> cover stop-use steps for overheating, electrical, and gas faults.</p>
 {faq_html(faqs)}
 {sources_html(sources, f"Whirlpool F9 E1 and F21 pages reread {TODAY4_H}. Samsung, LG, GE Appliances, Maytag, and Bosch washer pages were last read {TODAY_H} and were not rewritten in this refresh. Which Error Code is not affiliated with these makers.")}
 {end}
@@ -767,7 +796,7 @@ def appliance_pages():
             (f"Which brand should I pick for a {an.lower()} code?",
              f"Use the brand name on the appliance. The same letters can mean different things on another brand. This page links only brands whose {an.lower()} codes we have checked."),
             (f"Which checks are safe on a {an.lower()}?",
-             "Only the checks written on that brand's page, taken from the manufacturer. Unplug the appliance or switch off the breaker before you move it or open a panel. If it uses gas, shut the gas supply off before any step the manufacturer did not publish."),
+             "Only no-tool checks on that brand's page. For overheating, electrical, or gas faults, stop using the appliance, turn it off, and contact the manufacturer or a licensed technician. If you smell gas, leave and call your gas utility or 911."),
         ]
         related = '<p>A filter part number is not an error code. <a href="/filters/">Which water filter fits</a> is a separate page.</p>' if appl == "refrigerator" else ""
         # oven listing gained GE on 18 Nov and LG on 19 Nov; other appliance pages are unchanged.
@@ -833,32 +862,32 @@ def codes_index(search_json):
 def home(search_json):
     faqs = [
         ("Which error code should I look up?",
-         "Use the code on the appliance display. Search on this page, or open the brand and then the appliance type. Every code page comes from the manufacturer's support page or manual."),
+         "Use the code on the appliance display. Search on this page, or open the brand and then the appliance type. Every code page comes from the manufacturer's support page or manual. Unknown codes are not guessed."),
         ("Which water filter should I pick?",
          "Read the part number on the cartridge you take out and the model number in the manual, then open the filter finder. A model is listed only when the manufacturer lists it."),
         ("When should I stop and call a technician?",
-         "Stop when the code returns, when the manufacturer says service is required, or when the check is not on the cited page. Unplug the appliance before you move it or open a panel."),
+         "Stop for overheating, electrical, or gas faults, or when the manufacturer says service is required. Turn the appliance off, unplug it or switch off the breaker, and use the manufacturer support link or a licensed technician. If you smell gas, leave and call your gas utility or 911."),
     ]
     brand_cards = []
     for slug, name in BRANDS:
         links = [f'<a href="{listing_path(slug, appl)}">{E(ANAME[appl])}</a>' for appl, _, _ in APPLS if any(r["brand"] == slug and r["appl"] == appl for r in ROWS)]
         brand_cards.append(f'<li class="card"><h3><a href="/brands/{slug}/">{E(name)}</a></h3><p>{", ".join(links)}</p></li>')
     body = f'''<section class="hero"><h1>Which error code is on your appliance?</h1>
-<p class="answer">Look up a washer, dryer, dishwasher, refrigerator, or oven code. Every code on this site comes from the manufacturer's support page or manual, with the safe checks that page allows and a clear point to stop and call a technician.</p>
+<p class="answer">Look up a washer, dryer, dishwasher, refrigerator, or oven code. Every code on this site comes from the manufacturer's support page or manual. Meanings are kept. Hazardous DIY repair steps are withheld. Unknown codes are not invented.</p>
 <form class="search" role="search" action="/" method="get"><label for="code-search">Search a code</label>
 <input id="code-search" name="code" type="search" inputmode="text" autocomplete="off" placeholder="Try 4C, OE, F9 E1, E15" enterkeyhint="search">
-<ul id="code-results"></ul></form>
+<ul id="code-results" aria-live="polite"></ul></form>
 <script type="application/json" id="code-index">{search_json}</script>
 <p class="btnrow"><a class="btn" href="/codes/">Browse all codes</a> <a class="btn alt" href="/filters/">Find a fridge water filter</a></p></section>
 {SAFETY}
 <h2>Brands</h2><ul class="cards">{"".join(brand_cards)}</ul>
 <h2>Appliance types</h2><ul class="cols">{"".join(f'<li><a href="/appliances/{p}/">{E(p.capitalize())}</a></li>' for _, _, p in APPLS)}</ul>
 <h2>Refrigerator water filters</h2><p>The filter pages list the official part number, the substitute the manufacturer names, and the brands or notes on that official page. We do not copy compatibility charts from other sites. <a href="/filters/">Open the filter finder</a>.</p>
-<h2>How a page is built</h2><p>We open the manufacturer page, record the code and the checks written there, and link that page. If a code is not on the page, it is not here. Names are plain text. There are no logos and no claim that a brand sponsors this site. <a href="/methodology/">Sources and methods</a>.</p>
+<h2>How a page is built</h2><p>We open the manufacturer page, record the code meaning, and link that page. If a code is not on the page, it is not here (fail closed). Overheating, electrical, and gas DIY procedures are on legal hold. Names are plain text. There are no brand logos and no claim that a brand sponsors this site. <a href="/methodology/">Sources and methods</a>.</p>
 {faq_html(faqs)}'''
     desc = "Look up washer, dryer, dishwasher, refrigerator, and oven error codes, plus the official fridge water filter number. Cited to the manufacturer."
-    # The LG brand card gained an Oven link on 19 Nov 2026 once LG oven codes were added.
-    write("/", page("/", f"{BRAND}: Appliance Error Codes and Water Filters", desc, body, faq_ld(faqs), lastmod=TODAY3))
+    # Legal-gate 1 Jan 2027: home safety and fail-closed copy.
+    write("/", page("/", f"{BRAND}: Appliance Error Codes and Water Filters", desc, body, faq_ld(faqs), lastmod=TODAY6))
 
 def filter_pages():
     by = {f["slug"]: f for f in FILTERS}
@@ -951,10 +980,10 @@ def filter_pages():
 
 def guide_safety():
     faqs = [
-        ("Should I unplug the appliance before I look up a code?", "You can read the code with the appliance on. Unplug it, or switch off the breaker, before you pull it out, remove a panel, or clean a filter."),
-        ("When do I shut the gas off?", "Shut the gas supply off before any inspection past the checks the manufacturer published for that code. Do not open a gas valve, igniter, or gas line. If you smell gas, leave and call your gas utility."),
-        ("Does a range need an anti-tip bracket?", "Yes for freestanding and slide-in ranges that ship with one. The U.S. Consumer Product Safety Commission (CPSC) says to confirm the bracket is fixed to the wall or floor and that the range stays engaged in it, and not to stand on an open oven door or put heavy items on it."),
-        ("The code is not on this site. What now?", "Use the manual for your model or the manufacturer's support page. We would rather omit a code than guess. You can send us the model and the official page from the contact form."),
+        ("Should I unplug the appliance before I look up a code?", "You can read the code with the appliance on. If the code involves overheating, electrical work, or gas, stop using the appliance, turn it off, and unplug it or switch off the breaker. Do not open panels."),
+        ("What if I smell gas?", "Leave immediately and call your gas utility or 911 from a safe place. Do not operate switches or phones inside. Do not open burners, igniters, valves, or venting."),
+        ("Does a range need an anti-tip bracket?", "Yes for freestanding and slide-in ranges that ship with one. The U.S. Consumer Product Safety Commission (CPSC) says to confirm the bracket is fixed to the wall or floor and that the range stays engaged in it, and not to stand on an open oven door or put heavy items on it. Ask the manufacturer or a qualified installer for bracket help; this site does not publish DIY tip-over repair steps."),
+        ("The code is not on this site. What now?", "Use the manual for your model or the manufacturer's support page. We fail closed: we would rather omit a code than guess. You can send us the model and the official page from the contact form."),
     ]
     mid_reads = next_reads([
         ("/appliances/ovens/", "Oven error codes by brand", "Samsung, GE Appliances, Whirlpool, and other oven hubs on this site.", None),
@@ -978,34 +1007,34 @@ def guide_safety():
         "Safety steps differ by machine. Open the type that matches yours, then the brand printed on it.",
     )
     body = f'''<article class="prose"><h1>Safety notes for error codes</h1>
-{byline(TODAY3_H)}
-<p class="answer">Read the code, then do only the checks the manufacturer published. Unplug the appliance before you move it. Shut the gas off before you go further on a gas dryer or range. On a freestanding range, confirm the anti-tip bracket before you pull the unit out.</p>
+{byline(TODAY6_H)}
+<p class="answer">Read the code meaning. For overheating, electrical, or gas faults, stop using the appliance, turn it off, and contact the manufacturer or a licensed technician. This site does not publish DIY repair procedures for those hazards.</p>
 {SAFETY}
 <h2>Electricity</h2>
-<p>Many resets on the cited pages are a short power cut at the plug or the breaker. That is a control reset, not a repair. Do not bypass a breaker or a lid lock. A washer or dishwasher that is full of water can still be dangerous after you unplug it. Let hot water cool before you open a drain filter. Samsung and Bosch both warn that drain water can still be hot.</p>
+<p>A short power cut at the plug or the breaker can be a control reset, not a repair. Do not bypass a breaker or a lid lock. Do not open panels, and do not work on mains voltage or capacitors. A washer or dishwasher that is full of water can still be dangerous after you unplug it.</p>
 <h2>Gas</h2>
-<p>Gas dryers and gas ranges need the supply valve shut off before any inspection past the published check. <a href="/brands/lg/">LG</a>'s gAS dryer code, for example, only tells you to confirm the valve is on and the line is not kinked. It does not tell you to open the burner. If you smell gas, do not look for the leak with a flame or a spark. Leave and call the gas utility.</p>
+<p>Do not open burners, igniters, gas valves, or venting. If you smell gas, leave immediately and call your gas utility or 911 from a safe place. Use the manufacturer support page linked on each code, or a licensed technician.</p>
 {compare}
 <h2>Range tip-over (CPSC)</h2>
-<p>Before you slide a freestanding or slide-in range out to read a label or clear a vent, check the anti-tip bracket. The <a href="https://www.cpsc.gov/s3fs-public/5007.pdf" rel="nofollow noopener" target="_blank">U.S. Consumer Product Safety Commission range tip-over alert (Publication 5007)</a> says the bracket should be fixed to the wall or floor and the range should stay held in it. CPSC also says not to leave children unsupervised in the kitchen, not to put heavy items on an open oven door, and not to use the open door as a step or to stand. If the bracket is missing, ask the range maker whether your model should have one. Some makers will send a replacement. This site does not publish gas line, sealed system, or electrical repair steps past the manufacturer checks on each code page.</p>
+<p>The <a href="https://www.cpsc.gov/s3fs-public/5007.pdf" rel="nofollow noopener" target="_blank">U.S. Consumer Product Safety Commission range tip-over alert (Publication 5007)</a> says freestanding and slide-in ranges that ship with an anti-tip bracket should stay engaged in a bracket fixed to the wall or floor. CPSC also says not to leave children unsupervised in the kitchen, not to put heavy items on an open oven door, and not to use the open door as a step or to stand. If the bracket is missing, ask the range maker or a qualified installer. This site does not publish gas line, sealed system, venting, or electrical repair steps.</p>
 {mid_reads}
 <h2>Water</h2>
-<p>If a code means a leak or an overfill, shut the supply valve. Do not keep the cycle running. A filter part number is a separate question from a sensor code. Use the <a href="/filters/">filter finder</a> only for cartridges the manufacturer names.</p>
+<p>If a code means a leak or an overfill, shut the supply valve if you can without tools. Do not keep the cycle running. A filter part number is a separate question from a sensor code. Use the <a href="/filters/">filter finder</a> only for cartridges the manufacturer names.</p>
 <h2>Refrigerators</h2>
-<p>Samsung's refrigerator code page says not to unplug the refrigerator, and not to clear the code from the panel, unless the steps for that code say to. Food safety matters if the freezer is warm. Move food when a code such as GE FF says the temperature is rising.</p>
+<p>Samsung's refrigerator code page says not to unplug the refrigerator, and not to clear the code from the panel, unless the steps for that code say to. Even then, do not open panels or attempt electrical repairs. Food safety matters if the freezer is warm. Move food when a code such as GE FF says the temperature is rising.</p>
 {faq_html(faqs)}
 {sources_html([
     ("U.S. CPSC: Range Tipover Safety Alert (Publication 5007)", "https://www.cpsc.gov/s3fs-public/5007.pdf"),
     ("Samsung refrigerator error codes", "https://www.samsung.com/us/support/troubleshoot/TSG10007315/"),
     ("LG dryer error codes, including gAS", "https://www.lg.com/us/support/help-library/lg-dryer-error-code-list--20154710772482"),
     ("Samsung washer will not drain", "https://www.samsung.com/us/support/troubleshoot/TSG10007110/"),
-], f"Retrieved {TODAY3_H}. CPSC Publication 5007 checked {TODAY3_H}.")}
+], f"Retrieved {TODAY6_H}. CPSC Publication 5007 checked {TODAY3_H}.")}
 {end_reads}
 <p><a href="/codes/">Browse error codes</a> · <a href="/appliances/ovens/">Oven brands</a> · <a href="/methodology/">Sources and methods</a></p>
 </article>'''
-    write("/guides/safety/", page("/guides/safety/", f"Appliance Error Code Safety | {BRAND}", "Unplug, shut off gas, and check the range anti-tip bracket before you go past the manufacturer's published checks.",
-                                 body, [article_ld("Appliance error code safety", "/guides/safety/", published=TODAY, modified=TODAY3), faq_ld(faqs)],
-                                 [("/", "Home"), ("/guides/safety/", "Safety")], lastmod=TODAY3))
+    write("/guides/safety/", page("/guides/safety/", f"Appliance Error Code Safety | {BRAND}", "Stop for overheating, electrical, or gas faults. Unplug or switch off at the breaker. Call the manufacturer or a licensed technician.",
+                                 body, [article_ld("Appliance error code safety", "/guides/safety/", published=TODAY, modified=TODAY6), faq_ld(faqs)],
+                                 [("/", "Home"), ("/guides/safety/", "Safety")], lastmod=TODAY6))
 
 def simple(path, title, desc, h1, inner, crumb, faqs=None):
     ld = [article_ld(h1, path)]
@@ -1019,7 +1048,7 @@ def simple(path, title, desc, h1, inner, crumb, faqs=None):
 def about_legal():
     simple("/about/", f"About {BRAND}", "What Which Error Code is and how the pages are checked.", "About Which Error Code", f'''
 {byline()}
-<p>{BRAND} is an independent guide to home appliance error codes and to the official refrigerator water filter number. The question on every code page is the same: what does this code mean, which checks did the manufacturer publish, and when should you call a technician?</p>
+<p>{BRAND} is an independent guide to home appliance error codes and to the official refrigerator water filter number. The question on every code page is the same: what does this code mean, what can you do without tools, and when should you call the manufacturer or a licensed technician?</p>
 <h2>What we cover</h2>
 <p>Washers, dryers, dishwashers, refrigerators, and ovens from Samsung, LG, GE Appliances, Whirlpool, Maytag, KitchenAid, and Bosch, where we have read an official page. Filter pages cover cartridges whose official product page we have read.</p>
 <h2>Independence</h2>
@@ -1034,7 +1063,7 @@ def about_legal():
 <h2>Filters</h2>
 <p>A filter page uses the manufacturer's product page or performance sheet. We do not copy a compatibility chart from another site. A refrigerator model is listed only when the official page lists it. Third party compatible filters are omitted unless the manufacturer says they are approved.</p>
 <h2>Safety</h2>
-<p>The unplug and gas notes are our safety framing. They are separate from the manufacturer's steps, and the page says so when the manufacturer gives a different instruction, as Samsung does for many refrigerator codes.</p>
+<p>Overheating, electrical (panels, mains voltage, capacitors), and gas (burners, igniters, valves, venting, CO) DIY procedures are on legal hold under LEGAL_HOLD_HAZARD_DIY. Pages keep meanings and link to manufacturer support. Stop-use, power-off, and emergency gas guidance stay on the page.</p>
 <h2>Dates</h2>
 <p>Last verified is the date we read the source, {TODAY_H}. We change that date when the content changes, not on every rebuild.</p>
 <p><a href="/contact/">Report an error</a>.</p>''', "Sources and methods")
@@ -1075,36 +1104,36 @@ def about_legal():
 <h2>Indemnity</h2><p>You agree to indemnify Joshua Israel Ventures LLC against claims arising from your misuse of the site or your breach of these terms.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of the State of Florida, United States, without regard to conflict of law rules. Courts in Florida have jurisdiction, and you consent to it.</p>
 <h2>Changes</h2><p>We may update these terms. The date above is the latest version. Questions: <a href="/contact/">contact</a>.</p>'''),
-        "/privacy/": ("Privacy Policy", f'''<p>Last updated {TODAY3_H}. This policy explains how Which Error Code, whicherrorcode.com, handles information. {LEGAL_LINE}</p>
-<h2 id="analytics">Analytics</h2><p>When the site is on its own domain, launch pages can load two analytics tools.</p>
-<p>Cloudflare Web Analytics counts page views. It does not use cookies and it does not track you across other sites. The beacon loads with each launch page.</p>
-<p>Google Analytics 4 (GA4) stays off until you accept the banner. Consent Mode v2 starts with analytics storage, ad storage, ad user data, and ad personalization denied. The GA4 script is requested only after you accept. Reject leaves that script unloaded. Cookie settings in the footer opens the same choice. Accept allows analytics storage on this site only. Ad storage, ad user data, and ad personalization stay denied until we show ad units that need them. The preview build does not include the Cloudflare beacon or the GA4 script. The site owner pastes the measurement id into the launch build before those hits are sent.</p>
+        "/privacy/": ("Privacy Policy", f'''<p>Last updated {TODAY6_H}. This policy explains how Which Error Code, whicherrorcode.com, handles information. {LEGAL_LINE}</p>
+<h2 id="analytics">Analytics</h2><p>When the site is on its own domain, launch pages can load two analytics tools, and both stay off until you accept.</p>
+<p>Cloudflare Web Analytics counts page views. It does not use cookies and it does not track you across other sites. The beacon script is requested only after you accept.</p>
+<p>Google Analytics 4 (GA4) stays off until you accept the banner. Consent Mode v2 starts with analytics storage, ad storage, ad user data, and ad personalization denied. The GA4 (gtag) script is requested only after you accept. Reject, withdrawing consent later, or a browser Global Privacy Control (GPC / Sec-GPC: 1) signal leaves that script unloaded and keeps storage denied. Cookie settings in the footer opens the same choice. Accept allows analytics storage on this site only. Ad storage, ad user data, and ad personalization stay denied until we show ad units that need them and you accept those cookies. When GA4 runs, page_location is sent without query strings or personal fields. The preview build does not include the Cloudflare beacon or the GA4 script.</p>
 <h2>Contact</h2><p>If you email {CONTACT_EMAIL} or use the contact form, we receive your name, email address, and message so we can reply. The form is handled by FormSubmit. We keep messages only as long as we need them to respond.</p>
-<h2 id="advertising">Advertising</h2><p>Which Error Code uses Google AdSense for future display advertising. Launch pages include the AdSense account meta tag and the AdSense script for publisher verification (publisher id {ADSENSE_CLIENT}). This version does not place ad units on the page, so you should not see ads in the article body yet.</p>
-<h2>Google advertising cookies and your choices</h2><p>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="nofollow noopener">Google Ads Settings</a>. Alternatively, you can opt out of a third-party vendor's use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info/choices</a>. For more information, see <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">how Google uses information from sites or apps that use its services</a>.</p>
-<p>When ad units go live, Consent Mode will keep ad storage denied until you accept advertising cookies where the law requires that choice. You can opt out of personalized advertising at Google Ads Settings and aboutads.info. See the <a href="/ad-disclosure/">advertising disclosure</a> and the site <a href="/ads.txt">ads.txt</a> file.</p>
-<h2>Cookies</h2><p>These pages do not set their own cookies. Cloudflare Web Analytics does not use cookies. Your banner choice is stored in this browser's local storage, not in a cookie. If you accept Google Analytics 4, Google may set analytics cookies for this site. Choose Reject, or open Cookie settings and reject later, and the GA4 script is not requested. The AdSense verification script may still load; it does not show ad units on this version.</p>
+<h2 id="advertising">Advertising</h2><p>Which Error Code may use Google AdSense for display advertising in the future (publisher id {ADSENSE_CLIENT}). AdSense scripts and ad units are currently detached and do not load. ads.txt is kept for when ads return. A Google-certified CMP is required before personalized AdSense in the EEA, UK, or Switzerland; that CMP is not implemented yet, so any future ads in those regions must stay non-personalized until Joshua adds a certified CMP.</p>
+<h2>Google advertising cookies and your choices</h2><p>When ad units go live, third-party vendors, including Google, may use cookies to serve ads. You may opt out of personalized advertising at <a href="https://adssettings.google.com/" rel="nofollow noopener">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info/choices</a>. See <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">how Google uses information from sites or apps that use its services</a>.</p>
+<p>Consent Mode will keep ad storage denied until you accept advertising cookies where the law requires that choice. See the <a href="/ad-disclosure/">advertising disclosure</a> and the site <a href="/ads.txt">ads.txt</a> file.</p>
+<h2>Cookies</h2><p>These pages do not set their own cookies. Cloudflare Web Analytics does not use cookies. Your banner choice is stored in this browser's local storage, not in a cookie. If you accept analytics, Google may set analytics cookies for this site and the Cloudflare beacon may load. Choose Reject, open Cookie settings and reject later, or send GPC, and neither the GA4 script nor the Cloudflare beacon is requested. No AdSense script loads on this version.</p>
 <h2>Hosting</h2><p>The site is hosted on GitHub Pages, which may log IP addresses for security.</p>
 <h2>Your rights</h2><p>You can ask us to access, correct, or delete personal information we hold. Use the <a href="/contact/">contact page</a>. Residents of some states and countries have additional rights, which we will honor.</p>
 <h2>Children</h2><p>The site is a general audience site and is not directed at children under 13. We do not knowingly collect personal information from children.</p>
 <h2>Changes</h2><p>We will post changes on this page with a new date.</p>'''),
-        "/disclaimer/": ("Disclaimer", f'''<p>Last updated {D}. {LEGAL_LINE}</p>
-<h2>Not affiliated with any appliance maker</h2><p>Which Error Code is independent. It is not affiliated with, endorsed by, or sponsored by Samsung, LG, GE Appliances, Whirlpool, Maytag, KitchenAid, Bosch, Frigidaire, or any other maker. Names are used only to identify products.</p>
-<h2>Not a repair manual</h2><p>Pages repeat the checks a manufacturer has published and tell you when that page says to stop. They are not instructions to disassemble an appliance. Unplug power and shut off the gas before any inspection past those checks. If you smell gas, leave and call your gas utility.</p>
-<h2>Models differ</h2><p>A code can mean two things on two models. The manual for your model number wins over this site. Filter fit must be confirmed on the cartridge you remove and in the manual.</p>
+        "/disclaimer/": ("Disclaimer", f'''<p>Last updated {TODAY6_H}. {LEGAL_LINE}</p>
+<h2>Not affiliated with any appliance maker</h2><p>Which Error Code is independent. It is not affiliated with, endorsed by, or sponsored by Samsung, LG, GE Appliances, Whirlpool, Maytag, KitchenAid, Bosch, Frigidaire, or any other maker. Names are used only to identify products. We do not display brand logos.</p>
+<h2>Not a repair manual</h2><p>Pages keep manufacturer error-code meanings and link to official support. They are not instructions to disassemble an appliance or to perform overheating, electrical, or gas repairs. Stop using a hazardous appliance, turn it off, and contact the manufacturer or a licensed technician. If you smell gas, leave and call your gas utility or 911.</p>
+<h2>Models differ</h2><p>A code can mean two things on two models. The manual for your model number wins over this site. Unknown codes are omitted (fail closed). Filter fit must be confirmed on the cartridge you remove and in the manual.</p>
 <h2>Corrections</h2><p>Report a mistake on the <a href="/contact/">contact page</a>. We correct a verified mistake and we update the verified date.</p>
 <h2>Limitation of liability</h2><p>To the extent permitted by law, Joshua Israel Ventures LLC is not liable for a loss that comes from relying on this site. See the <a href="/terms/">terms of use</a>.</p>'''),
-        "/copyright/": ("Copyright and DMCA Policy", f'''<p>Last updated {D}. Original text, design, and compilations on Which Error Code are owned by Joshua Israel Ventures LLC. Facts are cited to their sources. {LEGAL_LINE} See the <a href="/image-policy/">image policy</a>.</p>
+        "/copyright/": ("Copyright and DMCA Policy", f'''<p>Last updated {D}. Original text, design, and compilations on Which Error Code are owned by Joshua Israel Ventures LLC. Facts are cited to their sources. Manufacturer support text is paraphrased, not copied as large extracts. {LEGAL_LINE} See the <a href="/image-policy/">image policy</a>.</p>
 <h2>Reporting infringement</h2><p>If you believe material on this site infringes your copyright, use the <a href="/contact/">contact form</a> and include your name and contact details, a description of the work, the URL on our site, a statement that you have a good faith belief the use is not authorized, a statement under penalty of perjury that the notice is accurate and that you are the owner or authorized to act, and your physical or electronic signature. We will review notices and remove or disable material when that is the right step.</p>
 <h2>Counter notice</h2><p>If your material was removed and you believe that was a mistake, you may send a counter notice through the contact form with the details required by 17 U.S.C. section 512(g).</p>
 <h2>Repeat infringement</h2><p>We will act against repeat infringement when that is appropriate.</p>'''),
-        "/ad-disclosure/": ("Advertising and Affiliate Disclosure", f'''<p>Last updated {TODAY3_H}. {LEGAL_LINE} Which Error Code is free to use. The site has no affiliate links.</p>
-<h2>Google AdSense</h2><p>Launch pages include the Google AdSense publisher script and account meta tag ({ADSENSE_CLIENT}) so the site can be reviewed for AdSense. This version does not place ad units in the article body. When units are added, ads will be labeled as advertising, and this page will say so. See <a href="/ads.txt">ads.txt</a> and the <a href="/privacy/#advertising">privacy policy advertising section</a>.</p>
+        "/ad-disclosure/": ("Advertising and Affiliate Disclosure", f'''<p>Last updated {TODAY6_H}. {LEGAL_LINE} Which Error Code is free to use. The site has no affiliate links.</p>
+<h2>Google AdSense</h2><p>AdSense scripts and ad units are currently detached. The publisher id {ADSENSE_CLIENT} and ads.txt are retained for a future launch. When units are added, ads will be labeled as advertising, Consent Mode will keep ad storage denied until accept where required, and personalized ads in the EEA/UK/CH need a Google-certified CMP (not yet present). See <a href="/ads.txt">ads.txt</a> and the <a href="/privacy/#advertising">privacy policy advertising section</a>.</p>
 <h2>Editorial independence</h2><p>No appliance maker pays for a code to be added or removed. Questions: <a href="/contact/">contact</a>.</p>'''),
     }
     for p, (t, inner) in legal.items():
         body = f'<article class="prose"><h1>{E(t)}</h1>{inner}<p class="legal-line">{LEGAL_LINE}</p></article>'
-        lm = TODAY3 if p in ("/privacy/", "/ad-disclosure/") else None
+        lm = TODAY6 if p in ("/privacy/", "/ad-disclosure/", "/disclaimer/") else None
         write(p, page(p, f"{t} | {BRAND}", clip(f"{t} for Which Error Code, an independent guide to appliance error codes and water filters."), body,
                       article_ld(t, p, published=TODAY, modified=lm or TODAY), [("/", "Home"), (p, t)], lastmod=lm))
 
@@ -1255,7 +1284,7 @@ def whirlpool_oven_pages():
     end = _oven_reads([
         ("/appliances/ovens/", "Oven codes by brand", "How Whirlpool, GE, and Samsung name different faults with similar letters."),
         ("/codes/ge/oven/loc-door/", "GE Loc Door", "A self-clean latch display with its own reset. Whirlpool's latch codes do not use those steps."),
-        ("/guides/safety/", "Safety notes", "Unplug before you move a range. Shut the gas off before you go past the published check."),
+        ("/guides/safety/", "Safety notes", "Stop for overheating, electrical, or gas faults. Call the manufacturer or a licensed technician."),
         ("/brands/whirlpool/", "Whirlpool hub", "Washer, dryer, dishwasher, and refrigerator codes, separate from this range list."),
     ], "Keep reading", "nr-end")
     compare = compare_box(
