@@ -1,0 +1,1938 @@
+{
+  "flag": "LEGAL_HOLD_HAZARD_DIY",
+  "enabled": true,
+  "note": "Archived manufacturer-paraphrase DIY checks stripped from public pages because they involve overheating, electrical panels/mains/capacitors, or gas burners/igniters/valves/venting/CO. Meanings remain on the site. Rebuild with LEGAL_HOLD_HAZARD_DIY=false to restore (not recommended).",
+  "count": 150,
+  "entries": [
+    {
+      "brand": "samsung",
+      "appl": "washer",
+      "code": "4C",
+      "checks": [
+        "Match the hot hose to the hot inlet and the cold hose to the cold inlet. Samsung says not to use Flood Safe hoses.",
+        "Open both water valves fully and leave them open while the washer runs.",
+        "Samsung says the drain hose should sit 6 to 8 inches into the drain pipe and should not be kinked. Do not remove the screw that holds the drain hose to the back of the washer. If that holder is missing, Samsung says service is required.",
+        "Unplug the washer or switch off its breaker for 1 minute, then restore power and start a cycle.",
+        "If you check the inlet screens, turn the water valves off first, disconnect the hoses, and clean debris from the screens. Open the valves fully after you reconnect them."
+      ],
+      "service": "If the code continues, Samsung says to request service.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Water is not entering the washer correctly."
+    },
+    {
+      "brand": "samsung",
+      "appl": "washer",
+      "code": "HC",
+      "checks": [
+        "Power the washer off for 2 to 3 minutes, power it back on, and restart the cycle."
+      ],
+      "service": "If the code continues, Samsung says to request service. Do not open the heater.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Heater error. Samsung places this code in the group that has no separate troubleshooting steps."
+    },
+    {
+      "brand": "samsung",
+      "appl": "washer",
+      "code": "3E",
+      "checks": [
+        "Confirm the washer is on its own circuit and is not on an extension cord, which is Samsung's step for the voltage group.",
+        "If the manual shows a motor error, use the basic reset: power off for 2 to 3 minutes, then restart the cycle."
+      ],
+      "service": "If the code continues, Samsung says to request service.",
+      "extra": "",
+      "gas": false,
+      "meaning": "On some models 3E is a motor error. On others it is a voltage error. Samsung says to use the manual for your model."
+    },
+    {
+      "brand": "samsung",
+      "appl": "dryer",
+      "code": "tE",
+      "checks": [
+        "Clean the lint screen and the exhaust vent. Samsung says a clogged lint screen or vent trapping heat is the most common cause."
+      ],
+      "service": "If the code continues after the lint screen and the exhaust vent are clean, Samsung says to request service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The dryer has a temperature problem, or a problem with the sensor that measures temperature."
+    },
+    {
+      "brand": "samsung",
+      "appl": "dryer",
+      "code": "HC",
+      "checks": [
+        "Clean the lint screen and the exhaust vent.",
+        "If the dryer is electric and the code remains, Samsung says to have an electrician check the supplied voltage."
+      ],
+      "service": "If the code continues, Samsung says to request service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The dryer is getting too hot. Samsung also says some cases are the heater not getting hot enough, which on an electric dryer can be low voltage."
+    },
+    {
+      "brand": "samsung",
+      "appl": "dryer",
+      "code": "HC2",
+      "checks": [
+        "Power the dryer off for 2 to 3 minutes, power it back on, and restart the cycle.",
+        "The published check stops there. Do not open the burner, the igniter, or the gas line."
+      ],
+      "service": "If the code returns, Samsung says to check the user manual and then request service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Samsung lists HC2 as a gas ignition error. It is in the group with no separate troubleshooting steps."
+    },
+    {
+      "brand": "samsung",
+      "appl": "dryer",
+      "code": "Clg",
+      "checks": [
+        "Clean the lint filter and the exhaust vent."
+      ],
+      "service": "If the test still reports a blocked vent after cleaning, have the vent run checked. Do not keep drying with a blocked exhaust.",
+      "extra": "",
+      "gas": true,
+      "meaning": "These codes appear only after a Vent Blockage test. Clg or Cg means the vent is clogged. C80 or C8 means about 80 percent is clogged. C90 or C9 means over 90 percent is clogged."
+    },
+    {
+      "brand": "samsung",
+      "appl": "dryer",
+      "code": "9C1",
+      "checks": [
+        "Confirm the dryer is on its own circuit and is not using an extension cord.",
+        "On an electric dryer, confirm the power cord is installed properly and the correct voltage is supplied."
+      ],
+      "service": "If the code continues, Samsung says to request service. A stacked dryer can also show 9C1 on the washer if you try to control it within 5 seconds of turning the washer on. Samsung says a SmartThings update corrects that case.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Something is wrong with the voltage supplied to the dryer."
+    },
+    {
+      "brand": "samsung",
+      "appl": "dishwasher",
+      "code": "HC",
+      "checks": [
+        "Switch the breaker off for 30 seconds and back on.",
+        "Empty the dishwasher, fill the detergent drawer, and start a Normal cycle."
+      ],
+      "service": "If the error occurs again, Samsung says to request service.",
+      "extra": "",
+      "gas": false,
+      "meaning": "The temperature inside the dishwasher is too hot."
+    },
+    {
+      "brand": "samsung",
+      "appl": "dishwasher",
+      "code": "1E",
+      "checks": [
+        "Waterwall: clean the fine filter at the bottom. Samsung says to use the user manual for that step.",
+        "Rotary: switch the breaker off for 30 seconds, empty the dishwasher, fill the detergent drawer, and start a Normal cycle."
+      ],
+      "service": "If the code returns, Samsung says to request service. Check the manual so you follow the branch for your model.",
+      "extra": "",
+      "gas": false,
+      "meaning": "On Waterwall models this is a clogged filter. On Rotary models it is a high temperature heater error. Samsung says the same code pair covers both."
+    },
+    {
+      "brand": "samsung",
+      "appl": "refrigerator",
+      "code": "83E",
+      "checks": [
+        "Unplug the refrigerator or switch off the breaker for 60 seconds, then restore power. This is one of the codes where Samsung does tell you to remove power."
+      ],
+      "service": "If the code returns, request service.",
+      "extra": "",
+      "gas": false,
+      "meaning": "A power or voltage problem. Samsung lists 83E as abnormal compressor current, 85E as compressor under voltage, 86E as compressor over voltage, and 88 88 as a communication fault during boot."
+    },
+    {
+      "brand": "samsung",
+      "appl": "refrigerator",
+      "code": "85C",
+      "checks": [
+        "Press OK for 3 seconds."
+      ],
+      "service": "Service is not the first step Samsung gives for this code.",
+      "extra": "",
+      "gas": false,
+      "meaning": "On Family Hub models, low voltage was detected. Samsung says this can follow a brief power outage and is harmless."
+    },
+    {
+      "brand": "samsung",
+      "appl": "oven",
+      "code": "C-24",
+      "checks": [
+        "Remove anything covering the vent, such as a pan.",
+        "While cooking, you can clear the error by opening and closing the door a few times for about 3 seconds each time.",
+        "You can also turn the oven off and leave the door open for 1 minute to let it cool."
+      ],
+      "service": "If the vent is clear and the code returns, request service. Shut the gas off before any inspection past these steps on a gas range.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The temperature sensor sees the oven temperature rising faster than normal. Samsung says this is generally a blocked vent on the back of the cooktop."
+    },
+    {
+      "brand": "samsung",
+      "appl": "oven",
+      "code": "C-F0",
+      "checks": [
+        "Reset power so the code clears for the moment.",
+        "On induction models NSI6D*9100, NSI6D*9300, and NSI6D*9500, Samsung publishes a SmartThings software update. The firmware should be DE92-04769A_24052400 or later. The display shows an upgrading message and then restarts."
+      ],
+      "service": "If your model cannot update, or the code returns after the update, Samsung says to request service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "A communication error between parts of the range electronics."
+    },
+    {
+      "brand": "samsung",
+      "appl": "oven",
+      "code": "door",
+      "checks": [
+        "If the door looks closed, check the round black door plunger. It should stick out about three quarters of an inch when the door is open and move freely when pressed.",
+        "Make sure the door closes all the way."
+      ],
+      "service": "If the plunger does not move, or the code continues with the door closed, Samsung says to request service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The door is not closed."
+    },
+    {
+      "brand": "samsung",
+      "appl": "oven",
+      "code": "C-10",
+      "checks": [
+        "If it appears only during the test and the oven heats normally, Samsung says the code can be ignored.",
+        "If it appears during cooking, on its own, try resetting the oven."
+      ],
+      "service": "If it appears during cooking and returns after a reset, request service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "This can appear during a SmartThings self diagnosis. Samsung says it is not a defect when the oven was very cold or very hot at the start of that test, and the oven still heats normally."
+    },
+    {
+      "brand": "samsung",
+      "appl": "oven",
+      "code": "bAd LinE",
+      "checks": [
+        "Reconnect the power connection. Samsung says to use the installation manual or a professional installer."
+      ],
+      "service": "Do not rewire a range cord yourself if you are not qualified. On a gas range, leave the gas supply alone while the power cord is corrected.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The power connection is not plugged in properly."
+    },
+    {
+      "brand": "samsung",
+      "appl": "oven",
+      "code": "-dE-",
+      "checks": [
+        "If the partition is in the oven, remove it and install it fully. Samsung says each side should be in the third position from the top on electric and dual fuel models, or the fourth position from the top on gas models.",
+        "If the partition is not in the oven, check that nothing is pressing the partition switch at the back."
+      ],
+      "service": "Use the manual for which modes work in Twin Mode. Request service if the switch is damaged.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The oven partition is not installed properly. Samsung says the code also appears if you start cooking before inserting the partition."
+    },
+    {
+      "brand": "samsung",
+      "appl": "oven",
+      "code": "tESt",
+      "checks": [
+        "Use the user manual for the steps that leave Demo mode on your model."
+      ],
+      "service": "This is a mode, not a failed part. If the manual steps do not clear it, contact Samsung support.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The range is in Demo mode. The oven and cooktop will not heat. Samsung says gas cooktops will still ignite."
+    },
+    {
+      "brand": "lg",
+      "appl": "washer",
+      "code": "tE",
+      "checks": [
+        "Unplug the washer for 10 seconds, plug it back in, and set spin speed to no spin so it can drain, then restart the wash."
+      ],
+      "service": "If tE remains, close the water taps, unplug the washer, and request service.",
+      "extra": "",
+      "gas": false,
+      "meaning": "A heating error, which LG says is usually a faulty thermistor."
+    },
+    {
+      "brand": "lg",
+      "appl": "dryer",
+      "code": "tE1",
+      "checks": [
+        "Unplug the dryer or trip the breaker. Hold Start/Pause for 5 seconds while power is off. Restore power and run another cycle.",
+        "LG also describes a separate tE2 during steam cycles in cold conditions. For that case, clean the lint tray and check the outside exhaust flappers."
+      ],
+      "service": "If tE returns after the reset, LG says the dryer may need repair.",
+      "extra": "",
+      "gas": true,
+      "meaning": "A problem was detected with the thermistor."
+    },
+    {
+      "brand": "lg",
+      "appl": "dryer",
+      "code": "d80",
+      "checks": [
+        "Remove lint from the lint tray between loads. Wash the tray with warm water and a soft brush and let it dry before you put it back.",
+        "Use a smaller load.",
+        "Behind the dryer, confirm the exhaust hose is not crushed, kinked, coiled, torn, or loose.",
+        "Outside, confirm the flapper opens fully and clear visible lint. LG says an Air Dry cycle should open the flapper."
+      ],
+      "service": "If those steps fail, LG says to hire a dryer duct cleaner for the vent inside the walls. Give them the duct length and the number of 90 degree turns.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Airflow is restricted between the dryer and the outside exhaust."
+    },
+    {
+      "brand": "lg",
+      "appl": "dryer",
+      "code": "gAS",
+      "checks": [
+        "LG's published check is to make sure the gas supply valve is turned on and the gas line is not kinked.",
+        "Do not open the burner or loosen a gas fitting. If you smell gas, leave the home and call your gas utility."
+      ],
+      "service": "If the valve is on, the line is not kinked, and you do not smell gas, but gAS remains, request service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The dryer is not receiving gas."
+    },
+    {
+      "brand": "lg",
+      "appl": "dryer",
+      "code": "nP",
+      "checks": [
+        "Confirm the cord is plugged into a grounded outlet that matches the 240 volt rating plate.",
+        "Switch the dryer breaker off for at least 10 seconds, then on.",
+        "Have a licensed electrician check the outlet if the code remains."
+      ],
+      "service": "If the dryer still does not heat, LG says it needs repair. This code is about electric heat, not a gas valve.",
+      "extra": "",
+      "gas": false,
+      "meaning": "No current is detected at the heater. LG says this normally indicates a problem with the home wiring."
+    },
+    {
+      "brand": "lg",
+      "appl": "dryer",
+      "code": "PS",
+      "checks": [
+        "Check the cord installation against LG's 4 wire or 3 wire installation steps. Do not guess at the terminal block.",
+        "Reset the breaker for at least 10 seconds and confirm a grounded 240 volt outlet."
+      ],
+      "service": "If the dryer still will not heat, LG says it needs repair. Have a qualified person correct the cord.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Improper voltage at the power cord. LG says the white and red wires on the terminal block may be reversed."
+    },
+    {
+      "brand": "lg",
+      "appl": "dishwasher",
+      "code": "HE",
+      "checks": [
+        "LG does not publish an owner repair. Do not open the heater."
+      ],
+      "service": "Request service.",
+      "extra": "",
+      "gas": false,
+      "meaning": "The heater that heats the wash water is not working."
+    },
+    {
+      "brand": "lg",
+      "appl": "refrigerator",
+      "code": "CF",
+      "checks": [
+        "Unplug the refrigerator, wait about 5 minutes, and plug it back in. That is the reset on LG's error code page.",
+        "Do not disassemble the refrigerator or replace internal parts. LG warns that can cause fire, electric shock, serious injury, or death."
+      ],
+      "service": "If CF remains, stop using the refrigerator for stored food safety and contact LG.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Condenser fan fault. LG says this fan cools the condenser. If it is blocked, the compressor works harder and the inside gets warmer."
+    },
+    {
+      "brand": "lg",
+      "appl": "refrigerator",
+      "code": "IF",
+      "checks": [
+        "Unplug the refrigerator for about 5 minutes and plug it back in.",
+        "Do not disassemble the ice maker."
+      ],
+      "service": "If the code remains, contact LG. A filter change is not the published fix for this code.",
+      "extra": "",
+      "gas": false,
+      "meaning": "LG includes Er IF in the group of internal component codes. The same family of pages treats ice maker sensor problems separately as IS."
+    },
+    {
+      "brand": "lg",
+      "appl": "refrigerator",
+      "code": "IS",
+      "checks": [
+        "Unplug for about 5 minutes and plug back in. Do not disassemble the ice maker."
+      ],
+      "service": "If IS remains, request service.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Ice maker temperature sensor fault. LG says the ice maker may stop because cubes are no longer detected in the bucket."
+    },
+    {
+      "brand": "lg",
+      "appl": "refrigerator",
+      "code": "CO",
+      "checks": [
+        "Unplug for about 5 minutes and plug back in."
+      ],
+      "service": "If CO remains, request service. Do not open the control boards.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Communication error between the main board and the display."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F1",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "LG lists F1 as an upper oven thermistor error. The same range error page gives F2 the same upper oven thermistor meaning."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F3",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Touch pad sensor key error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F4",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "LG lists F4 as a lower oven thermistor error. The same page gives F5 the same lower oven thermistor meaning."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F6",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Upper oven heating error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F7",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Upper convection fan error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F8",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Oven meat probe error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F9",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The upper oven is not heating properly."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F10",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps. Do not force a locked door open.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Door locking system failure on the upper oven."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F11",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Communication error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F16",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Oven sensor issue."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F17",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Convection fan error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F18",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Oven meat probe error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F19",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Oven heating error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F20",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps. Do not force a locked door open.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Door locking system failure on the lower oven."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F21",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "LG's range error page gives the same steam sensor failure meaning for F21, F22, F24, and F25."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F27",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Cooling fan stalled or locked during self clean."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F33",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "LG lists F33 as a front induction burner temperature sensor error. The same page gives F34 the same meaning."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F36",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Transistor error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F38",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Communication error between the main board and the inverter."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F42",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps. Do not rewire the range cord yourself if you are not a qualified electrician.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Voltage error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F45",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "LG lists F45 as a fan error. The same page gives F46 the same fan error meaning."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F51",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Griddle sensor error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F52",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Griddle sensor short was detected."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F56",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Griddle heating error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F59",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The griddle is not heating properly."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F62",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Sous vide temperature sensor error."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "F69",
+      "checks": [
+        "Turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Sous vide is not heating properly."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "PF",
+      "checks": [
+        "Press the CLEAR/OFF key and try the original function again.",
+        "If the error code reappears, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the problem continues or the troubleshooting steps cannot be performed, LG says the unit will require service. On a gas range, shut the gas off before any inspection past these steps.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Power has been interrupted to the appliance."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "H5",
+      "checks": [
+        "If the surface is already at room temperature and the indicator does not turn off, turn the circuit breaker to the unit off and wait 30 seconds before turning it back on."
+      ],
+      "service": "If the hot surface indicator stays on when the cooktop is cool, LG says the unit will require service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Not a fault. LG lists H5 for a cooktop surface hotter than 150 F (the page also writes HS). It is only an indication that the cooktop is too hot to touch."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "Sb",
+      "checks": [
+        "Press Bake.",
+        "Set the Bake temperature using the + and - keys.",
+        "Press Start.",
+        "Press and hold Clock for 3 seconds."
+      ],
+      "service": "No service call is indicated for Sabbath Mode by itself. If those steps do not clear it, contact LG support.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Not a fault. The unit is in Sabbath Mode. While active, the temperature cannot be changed and the timer, light, and alarm functions are disabled. If the oven light was on when Sabbath Mode started, it stays on."
+    },
+    {
+      "brand": "lg",
+      "appl": "oven",
+      "code": "LOC",
+      "checks": [
+        "Press and hold either START or the LOCK key for 3 seconds to deactivate the lockout feature.",
+        "Also confirm Delay Start is not active. DELAY START on the display means the cycle is waiting and will not run immediately."
+      ],
+      "service": "No service call is indicated for lockout by itself. If START or LOCK for 3 seconds does not clear it, contact LG support.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Not a fault. LG's range power page says OVEN LOCKOUT or CHILD LOCK means the control panel is locked."
+    },
+    {
+      "brand": "ge",
+      "appl": "dryer",
+      "code": "353",
+      "checks": [
+        "Separate the foam filter from the plastic mesh screen. Rinse the foam with warm water and clean the screen with water and a soft brush. Put the filter back and run a wash and dry cycle.",
+        "GE points to the combo filter cleaning page for the full steps."
+      ],
+      "service": "If 353 returns on a clean filter, contact GE service. Do not assume a different GE dryer uses this same code.",
+      "extra": "These dryer entries are only the codes GE publishes for the Profile UltraFast Combo washer and dryer.",
+      "gas": true,
+      "meaning": "On the GE Profile UltraFast Combo, 353 most often means the lint filter is clogged with fabric softener residue. GE publishes this for that combo, not as a universal code for every GE dryer."
+    },
+    {
+      "brand": "ge",
+      "appl": "oven",
+      "code": "F5",
+      "checks": [
+        "Turn off the circuit breaker that powers the range or wall oven for 1 to 2 minutes, then restore power."
+      ],
+      "service": "If F5, F8, or FF returns, GE says to schedule service. Do not open the electronic control.",
+      "extra": "",
+      "gas": false,
+      "meaning": "GE's fault code page gives the same meaning for F5, F8, and FF: the electronic control usually needs to be replaced."
+    },
+    {
+      "brand": "ge",
+      "appl": "oven",
+      "code": "OFF",
+      "checks": [
+        "Let the oven cool down longer, then try setting self-clean, Bake, or Broil again."
+      ],
+      "service": "No service call is indicated for OFF by itself; it clears once the oven has cooled.",
+      "extra": "",
+      "gas": false,
+      "meaning": "The oven is too hot to start a self-clean cycle, or it is showing OFF shortly after a Bake, Broil, or self-clean cycle ended."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dryer",
+      "code": "F1 E1",
+      "checks": [
+        "Turn the dryer breaker off for 5 minutes, then on.",
+        "Start a timed dry cycle and watch for 1 minute to see if the code returns."
+      ],
+      "service": "If F1 E1 reappears, schedule service. Shut the gas off before any inspection past this reset on a gas dryer.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool's dryer page gives a power reset and does not publish a parts diagnosis for this code."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dishwasher",
+      "code": "F8E4",
+      "checks": [
+        "If the dishwasher was just installed, seat the rubber washer in each fitting. Slide the 3/4 inch (19 mm) fitting of the 90 degree elbow up to the valve and hand-tighten it, then tighten with pliers an extra 1/4 to 1/2 turn so the gasket seals. Route the fill hose out the rear left side.",
+        "Confirm the float switch is connected. Line the connector up with its housing and push until the locking tab is visible over the back of the connector. Keep the power cord off the motor and off the lower part of the tub.",
+        "If you can see water in the drip tray, empty it. Press the snap on each side of the plastic tray in toward the center and pull the tray toward you. Do not yank it. Whirlpool says the float switch wire is still attached and a hard pull can damage that wire.",
+        "On that path, press Cancel once to silence the alarm, then press Cancel again to clear the code.",
+        "If you see suds or soap foam, turn the dishwasher off and let the suds settle. Whirlpool says detergent made for dishwashers does not create suds, and dish soap does. Those suds can push water out of the tub. Use only automatic dishwasher detergent.",
+        "Whirlpool gives a different sequence when a professional installed the dishwasher. The drain starts and the machine will not run. Turn the water supply off. Press Cancel once to silence the alarm. Do not turn the power off, and keep the door closed."
+      ],
+      "service": "If F8E4 continues after the path that matches your install, schedule service. Do not open the control.",
+      "extra": "The professionally installed sequence tells you to leave the power on. That overrides the usual unplug step for this one case.",
+      "gas": false,
+      "meaning": "Water has been detected in the drip tray."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dishwasher",
+      "code": "F8E2",
+      "checks": [
+        "Remove the drip tray and look at the inlet valve connection for leaks.",
+        "Then cut power for 30 seconds and restore it."
+      ],
+      "service": "If F8E2 returns, schedule service. The owner page does not tell you to replace the valve.",
+      "extra": "The leak look is the part that separates F8E2 from a plain power-cycle code. Do not open the valve or the control.",
+      "gas": false,
+      "meaning": "Whirlpool names F8E2 a fill valve electric error."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dishwasher",
+      "code": "F1E1",
+      "checks": [
+        "Unplug the dishwasher for 30 seconds, or switch its breaker off for 30 seconds, then restore power.",
+        "On a digital display, Whirlpool says the code shows as an F and E pair. On a flashing Clean light, count the first burst as F and the second burst as E. A short pause of about 1 to 2 seconds sits between the bursts, and a longer pause of about 5 seconds sits before the pattern repeats. One flash, a pause, and one flash is F1E1."
+      ],
+      "service": "If F1E1 returns, Whirlpool says to schedule service. Do not open the control.",
+      "extra": "This page publishes a power cut and nothing else. Drain, fill, and leak checks are different Whirlpool codes.",
+      "gas": false,
+      "meaning": "Whirlpool lists the potential cause as the control module."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dishwasher",
+      "code": "F1E2",
+      "checks": [
+        "Cut power for 30 seconds, then restore it."
+      ],
+      "service": "If F1E2 returns, schedule service. Do not open the control.",
+      "extra": "Whirlpool's F2E2 page uses the same cause line and the same power cut. The maker does not publish a model split between F1E2 and F2E2.",
+      "gas": false,
+      "meaning": "Whirlpool lists the potential cause as a main control communication error."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dishwasher",
+      "code": "F2E2",
+      "checks": [
+        "Cut power for 30 seconds, then restore it."
+      ],
+      "service": "If F2E2 returns, schedule service. Do not open the control.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Whirlpool lists the potential cause as a main control communication error, the same line it uses for F1E2."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dishwasher",
+      "code": "F6E1",
+      "checks": [
+        "Cut power for 30 seconds, then restore it."
+      ],
+      "service": "If F6E1 remains, Whirlpool says to call for service. Do not open the control.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Whirlpool lists the potential cause as a user interface error on the main control."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dishwasher",
+      "code": "F7E2",
+      "checks": [
+        "Cut power for 30 seconds, then restore it."
+      ],
+      "service": "If F7E2 returns, schedule service. Do not open the wash motor.",
+      "extra": "Whirlpool's reading guide uses seven flashes then one flash as an example of how to count an F7E1 pattern. That page does not say what F7E1 means. F7E2 is the wash motor code it does define. We do not publish an F7E1 page.",
+      "gas": false,
+      "meaning": "Whirlpool lists the potential cause as a wash motor error."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "dishwasher",
+      "code": "FAE4",
+      "checks": [
+        "Cut power for 30 seconds, then restore it."
+      ],
+      "service": "If FAE4 or F10E4 returns, schedule service. Do not open the diverter.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Whirlpool lists the potential cause as a diverter valve error."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F0 E0",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with a component of the oven control system, the electronic control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F01",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F02",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F03",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the electronic oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F04",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the electronic oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F05",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the door latch assembly, the door switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F06",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the electronic control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-2",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-3",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-5",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, the user interface or keypad, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-7",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-8",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, the user interface or keypad, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-9",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-A",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch, the door lock switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-C",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch, the door lock switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-E",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-H",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1-L",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1 E0",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1 E1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1 E2",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1 E5",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1 E7",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the appliance control board, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F1 E9",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the appliance control board, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F2",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F2 E0",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface or keypad, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F2 E1",
+      "checks": [
+        "When the range is cool, rock each grate corner to corner and side to side. If a grate wobbles, it may be installed backwards. Switch the grates so they sit level.",
+        "After you rotate the grates, cycle power to clear the code: breaker off for 1 minute, then on. Watch for 1 minute and confirm the oven operates."
+      ],
+      "service": "If F2 E1 returns after the grates sit level and the breaker reset, schedule service. Do not open the keypad. Do not rock a grate while it is hot. On a gas range, shut the gas off before any inspection past these checks.",
+      "extra": "The grate check is the step the other F2 pages do not have.",
+      "gas": true,
+      "meaning": "Whirlpool first asks whether the cooktop grates are installed level. If that is not the cause, there may be a problem with the user interface or keypad, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F2 E2",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface or keypad, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F2 E3",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface or keypad, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F2 E4",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface or keypad, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F2 E5",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface or keypad, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F2 E6",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface or keypad, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F3-1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F3",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F3 E0",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F3 E1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F3 E2",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, the warming drawer sensor if the range has one, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F3 E3",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven temperature sensor, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F3 E4",
+      "checks": [
+        "Push the meat probe fully into the receptacle. Whirlpool says the location may vary by model.",
+        "Then turn the breaker off for 1 minute and back on. Watch for 1 minute and confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "Seat the meat probe, then do the breaker reset. F8 uses the same probe sentence.",
+      "gas": true,
+      "meaning": "Whirlpool tells you to verify that the meat probe is securely inserted in the meat probe receptacle. It says the location may vary."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F5",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch assembly, the door latch switches, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F5 E0",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch assembly, the door switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F5 E1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the main oven door latch assembly, the door switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F5 E2",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the main oven door latch assembly, the door switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F5 E3",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the main oven door latch assembly, the door switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F5 E5",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If F5 E5 returns, schedule service. Do not remove the door or the gasket. On a gas range, shut the gas off before any inspection past the breaker reset.",
+      "extra": "Whirlpool names the hinges or the gasket. The only owner step on the page is still the 1 minute breaker reset.",
+      "gas": true,
+      "meaning": "The oven has not reached self-clean temperature after 30 minutes. Whirlpool says there may be a problem with the door hinges or the door gasket."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F5 E7",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch assembly, the door switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F6",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F6 E0",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven control, the appliance manager, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F6 E1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "Whirlpool adds that a variety of reasons can cause this. The page does not list them.",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the appliance manager, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F6 E3",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "Whirlpool adds that a variety of reasons can cause this. The page does not list them.",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the appliance manager, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F6 E4",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven appliance manager or the oven control, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F6 E5",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F6 EA",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F7 E0",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch assembly, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F7 E1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the door switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F7 E5",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the cooling fan, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F7 E6",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the cooling fan, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F8",
+      "checks": [
+        "Push the meat probe fully into the receptacle. Whirlpool says the location may vary by model.",
+        "Then turn the breaker off for 1 minute and back on. Watch for 1 minute and confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "Seat the meat probe, then do the breaker reset. Same sentence as F3 E4.",
+      "gas": true,
+      "meaning": "Whirlpool tells you to verify that the meat probe is securely inserted in the meat probe receptacle. It says the location may vary. This is the same owner step as F3 E4, not a fan code."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F8 E0",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "Speed too low. The page does not tell you to open the fan.",
+      "gas": true,
+      "meaning": "Cooling fan speed is too low. Whirlpool says there may be a problem with an airflow restriction, the oven cooling fan, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F8 E2",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "Speed too high. Unlike F8 E0, this page does not mention an airflow restriction.",
+      "gas": true,
+      "meaning": "Cooling fan speed is too high. Whirlpool says there may be a problem with the oven cooling fan, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F8 EA",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the user interface, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F9-1",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch, the door lock switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F9-2",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch, the door lock switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "F9-3",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the oven door latch, the door lock switch, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "FEE6",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If FEE6 returns, schedule service. Do not open the bake element or its wiring. On a gas range, shut the gas off before any inspection past the breaker reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the main cavity bake element, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "FEE7",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If FEE7 returns, schedule service. Do not open the broil element or its wiring. On a gas range, shut the gas off before any inspection past the breaker reset.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Whirlpool says there may be a problem with the main cavity broil element, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "FEE8",
+      "checks": [
+        "Turn the circuit breaker off for 1 minute, then turn it back on.",
+        "Watch the display for 1 minute. The code should stay off. Then confirm the oven operates."
+      ],
+      "service": "If the code returns, Whirlpool says to schedule service. Do not open the control, a fan, an element, or any wiring. On a gas range, shut the gas supply off before any inspection past this reset.",
+      "extra": "No part is named. Do not borrow a meaning from FEE6 or FEE7.",
+      "gas": true,
+      "meaning": "Whirlpool's FEE8 page publishes the 1 minute breaker reset and does not name a part."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "FC E1",
+      "checks": [
+        "Turn the breaker off for 1 minute, then on. Watch for 1 minute and confirm the range operates.",
+        "Reset the wireless router. Whirlpool says there is no link between the Wi-Fi module and the router.",
+        "Check whether another Wi-Fi device, including a phone or tablet, works at the range. If it does, disconnect power from the router for 2 minutes, reconnect it, then disconnect power from the range for 2 minutes and reconnect.",
+        "If the signal at the range is weak, Whirlpool says you can move the router, use a compatible signal extender, or contact your internet provider."
+      ],
+      "service": "If FC E1 remains, schedule service for the Wi-Fi module. Do not open the module or its wiring.",
+      "extra": "Router link, not the internet link that FC E7 names.",
+      "gas": true,
+      "meaning": "The range could not connect to the router. Whirlpool names a connection timeout, poor signal, a failed router, the Wi-Fi module, or the associated wiring."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "FC E7",
+      "checks": [
+        "Turn the breaker off for 1 minute, then on, and start a cycle. Watch for 1 minute.",
+        "Reset the wireless router."
+      ],
+      "service": "If FC E7 remains, schedule service. Do not open the Wi-Fi module.",
+      "extra": "Whirlpool's FC E7 page says the missing link is to the internet, and it tells you to start a cycle after the reset.",
+      "gas": true,
+      "meaning": "The range did not connect to the router. Whirlpool says there is no link between the Wi-Fi module and the internet. That is a different sentence from FC E1, which names the router."
+    },
+    {
+      "brand": "whirlpool",
+      "appl": "oven",
+      "code": "FC E8",
+      "checks": [
+        "If the SAID number was wrong, Whirlpool says the registration error appears. Enter the number again. The page points to its SAID location section for where the label is.",
+        "Start registration again and select the correct appliance type and model number."
+      ],
+      "service": "This page is about the registration entry, not a failed heating part. If it still fails, use Whirlpool's connected-appliance support. Do not open the control.",
+      "extra": "We did not copy a phone number from the page.",
+      "gas": true,
+      "meaning": "A registration error. Whirlpool asks whether the SAID number was entered correctly, and whether the right appliance type and model were selected."
+    },
+    {
+      "brand": "maytag",
+      "appl": "dryer",
+      "code": "AF",
+      "checks": [
+        "Clean the lint screen and straighten the vent.",
+        "Touch any key to clear the code and return to the estimated time."
+      ],
+      "service": "If clothes still will not dry, have the vent cleaned. A vent inside the wall is not an owner repair.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Restricted airflow. Maytag says the lint screen or vent is clogged, or the vent is crushed, kinked, or has too many turns. The dryer keeps running while the code is present."
+    },
+    {
+      "brand": "maytag",
+      "appl": "dryer",
+      "code": "L2",
+      "checks": [
+        "Check the household fuses or breakers. Electric dryers use two. Replace a fuse or reset the breaker.",
+        "Confirm the power cord is installed as the installation instructions describe.",
+        "Select a heated Timed Dry cycle and restart."
+      ],
+      "service": "If the message persists, Maytag says to consult a qualified electrician.",
+      "extra": "",
+      "gas": false,
+      "meaning": "Low or no line voltage, so the heater may not turn on. Maytag says this code shows during the initial installation. The dryer keeps running."
+    },
+    {
+      "brand": "maytag",
+      "appl": "dryer",
+      "code": "PF",
+      "checks": [
+        "Touch and hold Start to restart, or press Power to clear the display."
+      ],
+      "service": "No service call is indicated for a one time power failure.",
+      "extra": "",
+      "gas": true,
+      "meaning": "The cycle was interrupted by a power failure."
+    },
+    {
+      "brand": "maytag",
+      "appl": "dryer",
+      "code": "F# E#",
+      "checks": [
+        "Write down the full code. Do not guess a meaning from a different brand."
+      ],
+      "service": "Contact Maytag service.",
+      "extra": "",
+      "gas": true,
+      "meaning": "Any other code that alternates between F and E means the control detected a problem that needs service. Maytag does not publish owner checks for the whole F and E family."
+    },
+    {
+      "brand": "bosch",
+      "appl": "dishwasher",
+      "code": "E09",
+      "checks": [
+        "Reset power at the breaker for 30 seconds."
+      ],
+      "service": "If E09 is not resolved, Bosch says to call support. Do not open the heater.",
+      "extra": "",
+      "gas": false,
+      "meaning": "A heat pump internal heater fault."
+    }
+  ]
+}

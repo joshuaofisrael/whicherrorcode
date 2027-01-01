@@ -1,0 +1,29 @@
+{
+  "generated": "2027-01-01T02:39:25.420Z",
+  "results": [
+    {
+      "url": "http://127.0.0.1:8765/",
+      "violations": [],
+      "passes": 27,
+      "incomplete": 0
+    },
+    {
+      "url": "http://127.0.0.1:8765/codes/samsung/dryer/hc/",
+      "violations": [],
+      "passes": 25,
+      "incomplete": 0
+    },
+    {
+      "url": "http://127.0.0.1:8765/guides/safety/",
+      "violations": [],
+      "passes": 25,
+      "incomplete": 0
+    },
+    {
+      "url": "http://127.0.0.1:8765/privacy/",
+      "violations": [],
+      "passes": 23,
+      "incomplete": 0
+    }
+  ]
+}
